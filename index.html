@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -11,6 +12,7 @@
     --primary-dark:#1d4ed8;
     --success:#16a34a;
     --danger:#dc2626;
+    --move:#d97706;
     --bg-color:#f8fafc;
     --card-bg:#fff;
     --text-main:#1e293b;
@@ -142,6 +144,13 @@ button{
 button:active{opacity:.8}
 .btn-start{background-color:var(--success);flex:1}
 .btn-end{background-color:var(--danger);flex:1}
+.btn-move{background-color:var(--move);width:100%;margin-top:10px}
+.move-note{
+    font-size:11px;
+    color:var(--text-sub);
+    margin:6px 0 0;
+    text-align:center;
+}
 .btn-add{background-color:var(--primary);white-space:nowrap;padding:0 16px}
 .btn-csv{background-color:#0891b2;width:100%;font-size:15px}
 .btn-clear-all{background-color:#991b1b;width:100%;font-size:15px;margin-top:8px}
@@ -236,7 +245,8 @@ import {
     getDoc,
     getDocs,
     query,
-    where
+    where,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 import {
@@ -452,6 +462,7 @@ window.onload=async function(){
 
     document.getElementById("btnClockIn").onclick=()=>handleClock("in");
     document.getElementById("btnClockOut").onclick=()=>handleClock("out");
+    document.getElementById("btnMoveSite").onclick=()=>handleClock("move");
 
     document.getElementById("btnOpenAdmin").onclick=openAdminPage;
     document.getElementById("btnCloseAdmin").onclick=closeAdminPage;
@@ -1073,7 +1084,8 @@ async function removeSite(index){
 }
 
 /* =====================================
-   出退勤
+   出退勤・現場移動
+   type: "in"(出勤) / "out"(退勤) / "move"(現場移動)
 ===================================== */
 
 async function handleClock(type){
@@ -1087,10 +1099,17 @@ async function handleClock(type){
 
     let site="";
 
-    if(type==="in"){
+    // 出勤・現場移動は「現場名」が必要
+    if(type==="in"||type==="move"){
         site=document.getElementById("siteSelect").value;
 
-        if(!site)return alert("現場名を選ぶか入力するアル！");
+        if(!site){
+            return alert(
+                type==="move"
+                    ? "移動先の現場名を選ぶか入力するアル！"
+                    : "現場名を選ぶか入力するアル！"
+            );
+        }
 
         if(site==="__OTHER__"){
             site=document.getElementById("customSiteName").value.trim();
@@ -1169,7 +1188,11 @@ async function processClockAction(type,staff,site,locationStr){
         const dateTimeStr=
             `${month}/${day} ${hours}:${minutes}:${seconds}`;
 
-        const actionTypeStr=type==="in" ? "出勤" : "退勤";
+        const actionTypeStr=
+            type==="in" ? "出勤" :
+            type==="move" ? "現場移動" :
+            "退勤";
+
         let targetSite=site;
 
         if(type==="in"){
@@ -1186,7 +1209,8 @@ async function processClockAction(type,staff,site,locationStr){
 
                 return alert(
                     `${staff}さんは、もう出勤してるアル！\n`+
-                    "先に退勤打刻してから、もう一度出勤するヨ！"
+                    "先に退勤打刻してから、もう一度出勤するヨ！\n"+
+                    "（現場を移動する場合は「現場移動」ボタンを使うアル）"
                 );
             }
 
@@ -1206,6 +1230,75 @@ async function processClockAction(type,staff,site,locationStr){
 
             document.getElementById("msg").innerText=
                 `${staff} さん、出勤打刻したアル！ (${dateTimeStr})`;
+
+        }else if(type==="move"){
+            // 現場移動：勤務中の記録を退勤済みにして、新しい現場で勤務中の記録を作る
+            const workingQuery=query(
+                collection(db,"records"),
+                where("staff","==",staff),
+                where("status","==","勤務中")
+            );
+
+            const workingSnapshot=await getDocs(workingQuery);
+
+            if(workingSnapshot.empty){
+                document.getElementById("msg").innerText="";
+
+                return alert(
+                    `${staff}さんは、まだ出勤してないアル！\n`+
+                    "現場移動は出勤中のときだけ使えるヨ！\n"+
+                    "先に出勤打刻するアル！"
+                );
+            }
+
+            const targetDoc=workingSnapshot.docs[0];
+            const target={id:targetDoc.id,...targetDoc.data()};
+
+            if(target.site===site){
+                document.getElementById("msg").innerText="";
+
+                return alert(
+                    `${staff}さんは、すでに「${site}」で勤務中アル！\n`+
+                    "別の現場を選んでから現場移動するヨ！"
+                );
+            }
+
+            const oldSite=target.site||"不明";
+
+            // 旧現場の退勤 + 新現場の出勤を同時に確定（片方だけ成功しないようにバッチ処理）
+            const batch=writeBatch(db);
+
+            batch.update(
+                doc(db,"records",target.id),
+                {
+                    clockOut:dateTimeStr,
+                    clockOutLoc:locationStr,
+                    status:"退勤済み"
+                }
+            );
+
+            const newRef=doc(collection(db,"records"));
+
+            batch.set(
+                newRef,
+                {
+                    staff,
+                    site,
+                    clockIn:dateTimeStr,
+                    clockInLoc:locationStr,
+                    clockOut:"-",
+                    clockOutLoc:"-",
+                    status:"勤務中",
+                    timestamp:Date.now()
+                }
+            );
+
+            await batch.commit();
+
+            targetSite=`${oldSite} → ${site}`;
+
+            document.getElementById("msg").innerText=
+                `${staff} さん、${oldSite} から ${site} へ現場移動したアル！ (${dateTimeStr})`;
 
         }else{
             const workingQuery=query(
@@ -1547,7 +1640,7 @@ function exportToCSV(){
     </div>
 
     <div class="form-group">
-        <label>現場名を選択:</label>
+        <label>現場名を選択（現場移動のときは移動先）:</label>
 
         <select
             id="siteSelect"
@@ -1566,6 +1659,11 @@ function exportToCSV(){
         <button class="btn-start" id="btnClockIn">出勤</button>
         <button class="btn-end" id="btnClockOut">退勤</button>
     </div>
+
+    <button class="btn-move" id="btnMoveSite">🚚 現場移動(現在地報告)</button>
+    <p class="move-note">
+        出勤中に別の現場へ移動するときに使います（何度でも打刻できます）
+    </p>
 
     <p id="msg"></p>
 
