@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>出退勤管理アプリ</title>
+<title>出退勤表(仮)</title>
 
 <style>
 :root{
@@ -875,9 +875,16 @@ function renderStaffOptions(){
         select.appendChild(option);
     });
 
-    if(staffMembers.some(s=>s.name===currentVal)){
+    const customOption=document.createElement("option");
+    customOption.value="__OTHER__";
+    customOption.textContent="【直接入力する】";
+    select.appendChild(customOption);
+
+    if(staffMembers.some(s=>s.name===currentVal)||currentVal==="__OTHER__"){
         select.value=currentVal;
     }
+
+    window.toggleStaffInput();
 }
 
 /* =====================================
@@ -1046,6 +1053,20 @@ window.toggleSiteInput=function(){
 };
 
 /* =====================================
+   従業員直接入力表示
+===================================== */
+
+window.toggleStaffInput=function(){
+    const select=document.getElementById("staffSelect");
+    const customInput=document.getElementById("customStaffName");
+
+    if(!select||!customInput)return;
+
+    customInput.style.display=
+        select.value==="__OTHER__" ? "block" : "none";
+};
+
+/* =====================================
    現場追加
 ===================================== */
 
@@ -1088,13 +1109,34 @@ async function removeSite(index){
 ===================================== */
 
 async function handleClock(type){
-    const staffName=document.getElementById("staffSelect").value;
+    let staffName=document.getElementById("staffSelect").value;
 
     if(!staffName)return alert("従業員を選ぶアル！");
 
-    const staffObj=staffMembers.find(s=>s.name===staffName);
+    // 直接入力（名簿にない人）の場合はロックナンバー無しで打刻できる
+    const isManualStaff=staffName==="__OTHER__";
 
-    if(!staffObj)return alert("従業員データが見つからないアル！");
+    if(isManualStaff){
+        staffName=document.getElementById("customStaffName").value.trim();
+
+        if(!staffName)return alert("従業員名を入力するアル！");
+
+        // 名簿に登録済みの名前を直接入力でなりすませないようにする
+        if(staffMembers.some(s=>s.name===staffName)){
+            return alert(
+                "その名前は名簿に登録されているアル！\n"+
+                "リストから選んでロックナンバーを入力するヨ！"
+            );
+        }
+    }
+
+    const staffObj=isManualStaff
+        ? null
+        : staffMembers.find(s=>s.name===staffName);
+
+    if(!isManualStaff && !staffObj){
+        return alert("従業員データが見つからないアル！");
+    }
 
     let site="";
 
@@ -1117,18 +1159,21 @@ async function handleClock(type){
         }
     }
 
-    const enteredPin=prompt(
-        `${staffName} さん、ロックナンバーを入力してください：`
-    );
-
-    if(enteredPin===null)return;
-
-    const enteredHash=await hashPin(enteredPin);
-
-    if(enteredHash!==staffObj.pinHash){
-        return alert(
-            "ロックナンバーが違うアル！本人以外は打刻できないヨ！"
+    // 名簿の従業員のみロックナンバー確認（直接入力はスキップ）
+    if(!isManualStaff){
+        const enteredPin=prompt(
+            `${staffName} さん、ロックナンバーを入力してください：`
         );
+
+        if(enteredPin===null)return;
+
+        const enteredHash=await hashPin(enteredPin);
+
+        if(enteredHash!==staffObj.pinHash){
+            return alert(
+                "ロックナンバーが違うアル！本人以外は打刻できないヨ！"
+            );
+        }
     }
 
     const msgEl=document.getElementById("msg");
@@ -1635,7 +1680,17 @@ function exportToCSV(){
 
     <div class="form-group" style="margin-top:14px;">
         <label>従業員を選択:</label>
-        <select id="staffSelect"></select>
+        <select
+            id="staffSelect"
+            onchange="window.toggleStaffInput()"
+        ></select>
+
+        <input
+            type="text"
+            id="customStaffName"
+            placeholder="従業員名を入力してください"
+            style="display:none;margin-top:8px;"
+        >
     </div>
 
     <div class="form-group">
