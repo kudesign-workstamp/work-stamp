@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>出退勤表(仮)</title>
+<title>出退勤管理システム | KU・DESIGN</title>
 
 <style>
 :root{
@@ -11,7 +11,6 @@
     --primary-dark:#1d4ed8;
     --success:#16a34a;
     --danger:#dc2626;
-    --move:#d97706;
     --bg-color:#f8fafc;
     --card-bg:#fff;
     --text-main:#1e293b;
@@ -143,54 +142,14 @@ button{
 button:active{opacity:.8}
 .btn-start{background-color:var(--success);flex:1}
 .btn-end{background-color:var(--danger);flex:1}
-.btn-move{background-color:var(--move);width:100%;margin-top:10px}
-.move-note{
-    font-size:11px;
-    color:var(--text-sub);
-    margin:6px 0 0;
-    text-align:center;
-}
+.btn-move{background-color:#d97706;width:100%;margin-top:12px;font-size:15px}
+.move-help{margin:8px 4px 0;text-align:center;color:var(--text-sub);font-size:12px;line-height:1.6}
 .btn-add{background-color:var(--primary);white-space:nowrap;padding:0 16px}
 .btn-csv{background-color:#0891b2;width:100%;font-size:15px}
 .btn-clear-all{background-color:#991b1b;width:100%;font-size:15px;margin-top:8px}
 .btn-lock{background-color:#475569;width:100%;font-size:14px;margin-top:12px}
 .btn-delete{background-color:var(--danger);padding:6px 10px;font-size:11px;border-radius:6px;box-shadow:none}
 .btn-logout{background-color:#475569;padding:8px 12px;font-size:12px}
-#toastContainer{
-    position:fixed;
-    top:10px;
-    left:10px;
-    right:10px;
-    z-index:10000;
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-    pointer-events:none;
-}
-.toast{
-    pointer-events:auto;
-    background:#0f172a;
-    color:#fff;
-    padding:14px 16px;
-    border-radius:10px;
-    font-size:15px;
-    font-weight:bold;
-    line-height:1.5;
-    box-shadow:0 8px 20px rgba(0,0,0,.35);
-    border-left:8px solid;
-    animation:toastIn .3s ease-out;
-}
-.toast-in{border-color:#22c55e}
-.toast-out{border-color:#ef4444}
-@keyframes toastIn{
-    from{transform:translateY(-20px);opacity:0}
-    to{transform:translateY(0);opacity:1}
-}
-@keyframes rowFlash{
-    from{background-color:#fde68a}
-    to{background-color:transparent}
-}
-.row-new td{animation:rowFlash 6s ease-out}
 .table-container{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;min-width:600px;background:#fff}
 th,td{
@@ -268,7 +227,7 @@ import {initializeApp}
     from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 
 import {
-    initializeFirestore,
+    getFirestore,
     collection,
     addDoc,
     deleteDoc,
@@ -279,8 +238,7 @@ import {
     getDoc,
     getDocs,
     query,
-    where,
-    writeBatch
+    where
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 import {
@@ -308,9 +266,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const db = initializeFirestore(app,{
-    experimentalAutoDetectLongPolling:true
-});
+const db = getFirestore(app);
 const auth = getAuth(app);
 
 /* =====================================
@@ -338,14 +294,6 @@ let siteMembers=["現場A","現場B"];
 let appTitle="出退勤表(仮)";
 let records=[];
 
-// 管理者画面用
-// ロックナンバー表示用の確認PIN(0620)のハッシュ
-const PIN_VIEW_HASH="a67ff832978f7f03192fded680d070ca2bb06b8e0bc33c1b26ee843be42a3e0c";
-let showStaffPins=false;
-const recoveredPins=new Map();
-let knownRecordStatus=null;
-const highlightIds=new Set();
-
 /* =====================================
    管理者判定
 ===================================== */
@@ -362,98 +310,11 @@ async function requireAdmin(){
 
 /* =====================================
    Firestoreリアルタイム監視
+   ※ initFirebaseData の外に置いているのが重要
 ===================================== */
 
 let recordsUnsubscribe=null;
 let recordsListenerGeneration=0;
-
-/* =====================================
-   管理者向け 打刻通知（トースト）
-===================================== */
-
-function showToast(message,type){
-    const container=document.getElementById("toastContainer");
-    if(!container)return;
-
-    const toast=document.createElement("div");
-    toast.className="toast "+(type==="out" ? "toast-out" : "toast-in");
-    toast.textContent=message;
-
-    const remove=()=>{
-        if(toast.parentNode)toast.parentNode.removeChild(toast);
-    };
-
-    toast.onclick=remove;
-    container.appendChild(toast);
-    setTimeout(remove,10000);
-}
-
-function notifyRecordChanges(){
-    const newStatusMap=new Map(records.map(r=>[r.id,r.status]));
-
-    // 初回読み込み時と、管理者でないときは通知しない
-    if(knownRecordStatus!==null && isAdminUser()){
-        const outs=[];
-        const ins=[];
-
-        records.forEach(r=>{
-            const prevStatus=knownRecordStatus.get(r.id);
-
-            if(prevStatus===undefined){
-                // 新しい打刻データ
-                if(r.status==="勤務中"){
-                    ins.push(r);
-                }else{
-                    outs.push(r);
-                }
-            }else if(prevStatus==="勤務中" && r.status!=="勤務中"){
-                // 勤務中 → 退勤済み
-                outs.push(r);
-            }
-        });
-
-        const events=[
-            ...outs.map(r=>({type:"out",r})),
-            ...ins.map(r=>({type:"in",r}))
-        ];
-
-        events.slice(0,5).forEach(({type,r})=>{
-            const staff=r.staff||"不明";
-            const site=r.site||"不明";
-
-            if(type==="in"){
-                showToast(
-                    `🟢 ${staff} さんが ${site} に出勤したアル！ (${r.clockIn||""})`,
-                    "in"
-                );
-            }else{
-                showToast(
-                    `🔴 ${staff} さんが ${site} を退勤したアル！ (${r.clockOut||""})`,
-                    "out"
-                );
-            }
-
-            // 一覧の該当行を一時的に目立たせる
-            highlightIds.add(r.id);
-            setTimeout(()=>highlightIds.delete(r.id),10000);
-        });
-
-        if(events.length>5){
-            showToast(
-                `他にも ${events.length-5} 件の打刻があったアル！`,
-                "in"
-            );
-        }
-
-        if(events.length>0 && navigator.vibrate){
-            try{
-                navigator.vibrate([200,100,200]);
-            }catch(e){}
-        }
-    }
-
-    knownRecordStatus=newStatusMap;
-}
 
 function stopRecordsListener(){
     recordsListenerGeneration++;
@@ -506,7 +367,6 @@ function startRecordsListener(){
             });
 
             if(syncStatus)syncStatus.innerText="🟢 リアルタイム同期中";
-            notifyRecordChanges();
             renderTable();
         },
         error=>{
@@ -591,11 +451,12 @@ window.onload=async function(){
 
     await initFirebaseData();
 
+    /* ここでリアルタイム監視を開始 */
     startRecordsListener();
 
     document.getElementById("btnClockIn").onclick=()=>handleClock("in");
     document.getElementById("btnClockOut").onclick=()=>handleClock("out");
-    document.getElementById("btnMoveSite").onclick=()=>handleClock("move");
+    document.getElementById("btnSiteMove").onclick=handleSiteMove;
 
     document.getElementById("btnOpenAdmin").onclick=openAdminPage;
     document.getElementById("btnCloseAdmin").onclick=closeAdminPage;
@@ -610,43 +471,6 @@ window.onload=async function(){
 
     document.getElementById("btnAddStaff").onclick=addStaff;
     document.getElementById("btnAddSite").onclick=addSite;
-
-    document.getElementById("btnTogglePins").onclick=async()=>{
-        // 表示するときだけ確認PINを要求（隠すときは不要）
-        if(!showStaffPins){
-            const viewPin=prompt(
-                "ロックナンバーを表示するための番号を入力してください："
-            );
-
-            if(viewPin===null)return;
-
-            const viewHash=await hashPin(viewPin);
-
-            if(viewHash!==PIN_VIEW_HASH){
-                return alert("番号が違うアル！");
-            }
-        }
-
-        showStaffPins=!showStaffPins;
-
-        document.getElementById("btnTogglePins").textContent=
-            showStaffPins
-                ? "🙈 ロックナンバーを隠す"
-                : "👁 ロックナンバーを表示";
-
-        renderStaffManagementList();
-    };
-
-    // 画面に戻ってきたとき・通信が復帰したときに同期をつなぎ直す
-    document.addEventListener("visibilitychange",()=>{
-        if(document.visibilityState==="visible" && auth.currentUser){
-            startRecordsListener();
-        }
-    });
-
-    window.addEventListener("online",()=>{
-        if(auth.currentUser)startRecordsListener();
-    });
 };
 
 /* =====================================
@@ -660,12 +484,10 @@ async function initFirebaseData(){
     const defaultStaff=[
         {
             name:"山田 太郎",
-            pin:"1111",
             pinHash:"0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c"
         },
         {
             name:"佐藤 花子",
-            pin:"2222",
             pinHash:"edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9"
         }
     ];
@@ -712,8 +534,7 @@ async function initFirebaseData(){
 
                         return {
                             name:staff.name,
-                            pinHash:pHash,
-                            pin:staff.pin ? String(staff.pin) : ""
+                            pinHash:pHash
                         };
                     })
                 );
@@ -817,8 +638,8 @@ async function resetSettingsToDefault(){
     appUnlockPinHash=await hashPin("1234");
 
     staffMembers=[
-        {name:"山田 太郎",pin:"1111",pinHash:await hashPin("1111")},
-        {name:"佐藤 花子",pin:"2222",pinHash:await hashPin("2222")}
+        {name:"山田 太郎",pinHash:await hashPin("1111")},
+        {name:"佐藤 花子",pinHash:await hashPin("2222")}
     ];
 
     siteMembers=["現場A","現場B"];
@@ -970,8 +791,6 @@ async function openAdminPage(){
 
         document.getElementById("adminPage").style.display="block";
 
-        recoverLegacyPins();
-
         window.scrollTo({
             top:document.getElementById("adminPage").offsetTop,
             behavior:"smooth"
@@ -1008,14 +827,6 @@ async function openAdminPage(){
 async function closeAdminPage(){
     document.getElementById("adminPage").style.display="none";
 
-    // ログアウト時はロックナンバー表示を隠した状態に戻す
-    showStaffPins=false;
-
-    const pinToggleBtn=document.getElementById("btnTogglePins");
-    if(pinToggleBtn)pinToggleBtn.textContent="👁 ロックナンバーを表示";
-
-    renderStaffManagementList();
-
     try{
         stopRecordsListener();
         await signOut(auth);
@@ -1044,13 +855,12 @@ function renderStaffOptions(){
     const currentVal=select.value;
     select.innerHTML="";
 
-    // 初期プレースホルダー
-    const defaultOption=document.createElement("option");
-    defaultOption.value="";
-    defaultOption.textContent="ー従業員を選択ー";
-    defaultOption.disabled=true;
-    defaultOption.selected=true;
-    select.appendChild(defaultOption);
+    const placeholder=document.createElement("option");
+    placeholder.value="";
+    placeholder.textContent="—従業員を選択—";
+    placeholder.disabled=true;
+    placeholder.selected=true;
+    select.appendChild(placeholder);
 
     staffMembers.forEach(staff=>{
         const option=document.createElement("option");
@@ -1059,17 +869,29 @@ function renderStaffOptions(){
         select.appendChild(option);
     });
 
-    const customOption=document.createElement("option");
-    customOption.value="__OTHER__";
-    customOption.textContent="【直接入力する】";
-    select.appendChild(customOption);
+    const tempOption=document.createElement("option");
+    tempOption.value="__TEMP__";
+    tempOption.textContent="【直接入力する】";
+    select.appendChild(tempOption);
 
-    if(staffMembers.some(s=>s.name===currentVal)||currentVal==="__OTHER__"){
+    if(staffMembers.some(s=>s.name===currentVal)||currentVal==="__TEMP__"){
         select.value=currentVal;
+    }else{
+        select.value="";
     }
-
     window.toggleStaffInput();
 }
+
+window.toggleStaffInput=function(){
+    const select=document.getElementById("staffSelect");
+    const input=document.getElementById("customStaffName");
+    const help=document.getElementById("customStaffHelp");
+    if(!select||!input||!help)return;
+    const isTemp=select.value==="__TEMP__";
+    input.style.display=isTemp?"block":"none";
+    help.style.display=isTemp?"block":"none";
+    if(!isTemp)input.value="";
+};
 
 /* =====================================
    従業員管理リスト
@@ -1092,12 +914,7 @@ function renderStaffManagementList(){
         name.textContent=staff.name;
 
         const small=document.createElement("small");
-        const displayPin=getDisplayPin(staff);
-
-        small.textContent=
-            showStaffPins
-                ? "ロックナンバー: "+(displayPin||"不明（保存されていません）")
-                : "ロックナンバー: ****";
+        small.textContent="ロックナンバー: **** (保護されています)";
 
         info.appendChild(name);
         info.appendChild(small);
@@ -1111,41 +928,6 @@ function renderStaffManagementList(){
         li.appendChild(button);
         list.appendChild(li);
     });
-}
-
-/* =====================================
-   ロックナンバー表示（管理者用）
-===================================== */
-
-function getDisplayPin(staff){
-    if(staff.pin)return staff.pin;
-    return recoveredPins.get(staff.pinHash)||"";
-}
-
-// 以前登録した従業員（ハッシュのみ保存）の4桁PINを照合して表示用に復元する
-async function recoverLegacyPins(){
-    const pending=new Set(
-        staffMembers
-            .filter(s=>!s.pin && s.pinHash && !recoveredPins.has(s.pinHash))
-            .map(s=>s.pinHash)
-    );
-
-    if(pending.size===0)return;
-
-    for(let i=0;i<10000 && pending.size>0;i++){
-        const candidate=String(i).padStart(4,"0");
-        const h=await hashPin(candidate);
-
-        if(pending.has(h)){
-            recoveredPins.set(h,candidate);
-            pending.delete(h);
-        }
-    }
-
-    // 見つからなかったものは再計算しないよう空で記録
-    pending.forEach(h=>recoveredPins.set(h,""));
-
-    renderStaffManagementList();
 }
 
 /* =====================================
@@ -1170,7 +952,6 @@ async function addStaff(){
 
     staffMembers.push({
         name,
-        pin,
         pinHash:await hashPin(pin)
     });
 
@@ -1208,13 +989,12 @@ function renderSiteOptions(){
     const currentVal=select.value;
     select.innerHTML="";
 
-    // 初期プレースホルダー
-    const defaultOption=document.createElement("option");
-    defaultOption.value="";
-    defaultOption.textContent="ー現場名を選択ー";
-    defaultOption.disabled=true;
-    defaultOption.selected=true;
-    select.appendChild(defaultOption);
+    const placeholder=document.createElement("option");
+    placeholder.value="";
+    placeholder.textContent="—現場名を選択—";
+    placeholder.disabled=true;
+    placeholder.selected=true;
+    select.appendChild(placeholder);
 
     siteMembers.forEach(site=>{
         const option=document.createElement("option");
@@ -1230,6 +1010,8 @@ function renderSiteOptions(){
 
     if(siteMembers.includes(currentVal)||currentVal==="__OTHER__"){
         select.value=currentVal;
+    }else{
+        select.value="";
     }
 
     window.toggleSiteInput();
@@ -1278,20 +1060,6 @@ window.toggleSiteInput=function(){
 };
 
 /* =====================================
-   従業員直接入力表示
-===================================== */
-
-window.toggleStaffInput=function(){
-    const select=document.getElementById("staffSelect");
-    const customInput=document.getElementById("customStaffName");
-
-    if(!select||!customInput)return;
-
-    customInput.style.display=
-        select.value==="__OTHER__" ? "block" : "none";
-};
-
-/* =====================================
    現場追加
 ===================================== */
 
@@ -1329,114 +1097,78 @@ async function removeSite(index){
 }
 
 /* =====================================
-   出退勤・現場移動
-   type: "in"(出勤) / "out"(退勤) / "move"(現場移動)
+   出退勤
 ===================================== */
 
 async function handleClock(type){
-    let staffName=document.getElementById("staffSelect").value;
+    const selectedStaff=document.getElementById("staffSelect").value;
+    if(!selectedStaff)return alert("従業員を選ぶアル！");
 
-    if(!staffName)return alert("従業員を選ぶアル！");
+    const isTemporary=selectedStaff==="__TEMP__";
+    let staffName=selectedStaff;
+    let tempPinHash=null;
 
-    // 直接入力（名簿にない人）の場合はロックナンバー無しで打刻できる
-    const isManualStaff=staffName==="__OTHER__";
-
-    if(isManualStaff){
+    if(isTemporary){
         staffName=document.getElementById("customStaffName").value.trim();
-
-        if(!staffName)return alert("従業員名を入力するアル！");
-
-        // 名簿に登録済みの名前を直接入力でなりすませないようにする
+        if(!staffName)return alert("臨時従業員の名前を入力してください。");
         if(staffMembers.some(s=>s.name===staffName)){
-            return alert(
-                "その名前は名簿に登録されているアル！\n"+
-                "リストから選んでロックナンバーを入力するヨ！"
-            );
+            return alert("登録済みの従業員と同じ名前は使用できません。従業員一覧から選択してください。");
         }
-    }
 
-    const staffObj=isManualStaff
-        ? null
-        : staffMembers.find(s=>s.name===staffName);
-
-    if(!isManualStaff && !staffObj){
-        return alert("従業員データが見つからないアル！");
+        if(type==="in"){
+            const pin=prompt(`${staffName} さん、臨時用ロックナンバーを設定してください（4～8桁）：`);
+            if(pin===null)return;
+            if(!/^\d{4,8}$/.test(pin))return alert("ロックナンバーは数字4～8桁で設定してください。");
+            const confirmPin=prompt("確認のため、同じロックナンバーをもう一度入力してください：");
+            if(confirmPin===null)return;
+            if(pin!==confirmPin)return alert("ロックナンバーが一致しません。");
+            tempPinHash=await hashPin(pin);
+        }else{
+            const activeQuery=query(collection(db,"records"),where("staff","==",staffName),where("status","==","勤務中"));
+            const activeSnapshot=await getDocs(activeQuery);
+            if(activeSnapshot.empty)return alert(`${staffName} さんの出勤中記録が見つかりません。`);
+            const activeData=activeSnapshot.docs[0].data();
+            if(!activeData.temporaryStaff||!activeData.tempPinHash){
+                return alert("この名前の出勤記録は臨時従業員の記録ではありません。");
+            }
+            const pin=prompt(`${staffName} さん、設定した臨時用ロックナンバーを入力してください：`);
+            if(pin===null)return;
+            if(await hashPin(pin)!==activeData.tempPinHash)return alert("ロックナンバーが違います。");
+            tempPinHash=activeData.tempPinHash;
+        }
+    }else{
+        const staffObj=staffMembers.find(s=>s.name===staffName);
+        if(!staffObj)return alert("従業員データが見つからないアル！");
+        const enteredPin=prompt(`${staffName} さん、ロックナンバーを入力してください：`);
+        if(enteredPin===null)return;
+        const enteredHash=await hashPin(enteredPin);
+        if(enteredHash!==staffObj.pinHash){
+            return alert("ロックナンバーが違うアル！本人以外は打刻できないヨ！");
+        }
     }
 
     let site="";
-
-    // 出勤・現場移動は「現場名」が必要
-    if(type==="in"||type==="move"){
+    if(type==="in"){
         site=document.getElementById("siteSelect").value;
-
-        if(!site){
-            return alert(
-                type==="move"
-                    ? "移動先の現場名を選ぶか入力するアル！"
-                    : "現場名を選ぶか入力するアル！"
-            );
-        }
-
         if(site==="__OTHER__"){
             site=document.getElementById("customSiteName").value.trim();
-
             if(!site)return alert("現場名を入力するアル！");
         }
-    }
-
-    // 名簿の従業員のみロックナンバー確認（直接入力はスキップ）
-    if(!isManualStaff){
-        const enteredPin=prompt(
-            `${staffName} さん、ロックナンバーを入力してください：`
-        );
-
-        if(enteredPin===null)return;
-
-        const enteredHash=await hashPin(enteredPin);
-
-        if(enteredHash!==staffObj.pinHash){
-            return alert(
-                "ロックナンバーが違うアル！本人以外は打刻できないヨ！"
-            );
-        }
+        if(!site)return alert("現場名を選ぶか入力するアル！");
     }
 
     const msgEl=document.getElementById("msg");
     msgEl.innerText="位置情報を取得中アル…";
+    const submit=(locationStr)=>processClockAction(type,staffName,site,locationStr,tempPinHash,isTemporary);
 
-    if(!navigator.geolocation){
-        processClockAction(type,staffName,site,"位置情報非対応");
-        return;
-    }
-
+    if(!navigator.geolocation){submit("位置情報非対応");return;}
     navigator.geolocation.getCurrentPosition(
-        position=>{
-            const lat=position.coords.latitude;
-            const lng=position.coords.longitude;
-            const locationStr=
-                `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-
-            processClockAction(
-                type,
-                staffName,
-                site,
-                locationStr
-            );
-        },
+        position=>submit(`${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}`),
         error=>{
             console.warn("位置情報取得エラー:",error.message);
-
-            processClockAction(
-                type,
-                staffName,
-                site,
-                "取得失敗(許可拒否等)"
-            );
+            submit("取得失敗(許可拒否等)");
         },
-        {
-            timeout:10000,
-            enableHighAccuracy:true
-        }
+        {timeout:10000,enableHighAccuracy:true}
     );
 }
 
@@ -1444,7 +1176,96 @@ async function handleClock(type){
    打刻処理
 ===================================== */
 
-async function processClockAction(type,staff,site,locationStr){
+async function handleSiteMove(){
+    const selectedStaff=document.getElementById("staffSelect").value;
+    if(!selectedStaff)return alert("従業員を選ぶアル！");
+    const isTemporary=selectedStaff==="__TEMP__";
+    const staffName=isTemporary?document.getElementById("customStaffName").value.trim():selectedStaff;
+    if(!staffName)return alert("臨時従業員の名前を入力してください。");
+
+    let destination=document.getElementById("siteSelect").value;
+    if(destination==="__OTHER__"){
+        destination=document.getElementById("customSiteName").value.trim();
+    }
+    if(!destination)return alert("移動先の現場名を選ぶか入力するアル！");
+
+    const staffObj=staffMembers.find(s=>s.name===staffName);
+    if(!isTemporary&&!staffObj)return alert("従業員データが見つからないアル！");
+
+    try{
+        const workingQuery=query(
+            collection(db,"records"),
+            where("staff","==",staffName),
+            where("status","==","勤務中")
+        );
+        const snapshot=await getDocs(workingQuery);
+        if(snapshot.empty)return alert(`${staffName}さんは出勤中ではないため、現場移動はできないアル！`);
+
+        const activeDoc=snapshot.docs[0];
+        const activeData=activeDoc.data();
+        if(isTemporary){
+            if(!activeData.temporaryStaff||!activeData.tempPinHash)return alert("この名前の出勤記録は臨時従業員の記録ではありません。");
+            const pin=prompt(`${staffName} さん、設定した臨時用ロックナンバーを入力してください：`);
+            if(pin===null)return;
+            if(await hashPin(pin)!==activeData.tempPinHash)return alert("ロックナンバーが違います。");
+        }else{
+            const enteredPin=prompt(`${staffName} さん、ロックナンバーを入力してください：`);
+            if(enteredPin===null)return;
+            if(await hashPin(enteredPin)!==staffObj.pinHash)return alert("ロックナンバーが違うアル！本人以外は操作できないヨ！");
+        }
+        const previousSite=activeData.currentSite||activeData.site||"不明";
+        if(destination===previousSite){
+            return alert("現在と同じ現場が選択されているアル！");
+        }
+
+        const getLocation=()=>new Promise(resolve=>{
+            if(!navigator.geolocation)return resolve("位置情報非対応");
+            navigator.geolocation.getCurrentPosition(
+                pos=>resolve(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
+                ()=>resolve("取得失敗(許可拒否等)"),
+                {timeout:10000,enableHighAccuracy:true}
+            );
+        });
+
+        document.getElementById("msg").innerText="現場移動の位置情報を取得中アル…";
+        const locationStr=await getLocation();
+        const now=new Date();
+        const dateTimeStr=
+            `${String(now.getMonth()+1).padStart(2,"0")}/${String(now.getDate()).padStart(2,"0")} `+
+            `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+        const history=Array.isArray(activeData.siteHistory)?activeData.siteHistory.slice():[
+            {site:previousSite,time:activeData.clockIn||"",location:activeData.clockInLoc||""}
+        ];
+        history.push({site:destination,time:dateTimeStr,location:locationStr});
+
+        await updateDoc(doc(db,"records",activeDoc.id),{
+            site:destination,
+            currentSite:destination,
+            siteHistory:history,
+            lastMoveTime:dateTimeStr,
+            lastMoveLoc:locationStr
+        });
+
+        document.getElementById("msg").innerText=
+            `${staffName} さん、${previousSite} から ${destination} へ現場移動を報告したアル！ (${dateTimeStr})`;
+
+        if(notificationEmail){
+            sendNotificationEmail(notificationEmail,{
+                staff:staffName,
+                type:"現場移動",
+                site:destination,
+                time:dateTimeStr,
+                location:locationStr
+            });
+        }
+    }catch(error){
+        console.error("現場移動処理エラー:",error);
+        document.getElementById("msg").innerText="";
+        alert("現場移動の報告に失敗しました。\n\n"+error.message);
+    }
+}
+
+async function processClockAction(type,staff,site,locationStr,tempPinHash=null,isTemporary=false){
     try{
         const now=new Date();
 
@@ -1457,11 +1278,7 @@ async function processClockAction(type,staff,site,locationStr){
         const dateTimeStr=
             `${month}/${day} ${hours}:${minutes}:${seconds}`;
 
-        const actionTypeStr=
-            type==="in" ? "出勤" :
-            type==="move" ? "現場移動" :
-            "退勤";
-
+        const actionTypeStr=type==="in" ? "出勤" : "退勤";
         let targetSite=site;
 
         if(type==="in"){
@@ -1478,8 +1295,7 @@ async function processClockAction(type,staff,site,locationStr){
 
                 return alert(
                     `${staff}さんは、もう出勤してるアル！\n`+
-                    "先に退勤打刻してから、もう一度出勤するヨ！\n"+
-                    "（現場を移動する場合は「現場移動」ボタンを使うアル）"
+                    "先に退勤打刻してから、もう一度出勤するヨ！"
                 );
             }
 
@@ -1488,86 +1304,20 @@ async function processClockAction(type,staff,site,locationStr){
                 {
                     staff,
                     site,
+                    currentSite:site,
+                    siteHistory:[{site,time:dateTimeStr,location:locationStr}],
                     clockIn:dateTimeStr,
                     clockInLoc:locationStr,
                     clockOut:"-",
                     clockOutLoc:"-",
                     status:"勤務中",
-                    timestamp:Date.now()
+                    timestamp:Date.now(),
+                    ...(isTemporary ? {temporaryStaff:true,tempPinHash} : {})
                 }
             );
 
             document.getElementById("msg").innerText=
                 `${staff} さん、出勤打刻したアル！ (${dateTimeStr})`;
-
-        }else if(type==="move"){
-            // 現場移動：勤務中の記録を退勤済みにして、新しい現場で勤務中の記録を作る
-            const workingQuery=query(
-                collection(db,"records"),
-                where("staff","==",staff),
-                where("status","==","勤務中")
-            );
-
-            const workingSnapshot=await getDocs(workingQuery);
-
-            if(workingSnapshot.empty){
-                document.getElementById("msg").innerText="";
-
-                return alert(
-                    `${staff}さんは、まだ出勤してないアル！\n`+
-                    "現場移動は出勤中のときだけ使えるヨ！\n"+
-                    "先に出勤打刻するアル！"
-                );
-            }
-
-            const targetDoc=workingSnapshot.docs[0];
-            const target={id:targetDoc.id,...targetDoc.data()};
-
-            if(target.site===site){
-                document.getElementById("msg").innerText="";
-
-                return alert(
-                    `${staff}さんは、すでに「${site}」で勤務中アル！\n`+
-                    "別の現場を選んでから現場移動するヨ！"
-                );
-            }
-
-            const oldSite=target.site||"不明";
-
-            // 旧現場の退勤 + 新現場の出勤を同時に確定（片方だけ成功しないようにバッチ処理）
-            const batch=writeBatch(db);
-
-            batch.update(
-                doc(db,"records",target.id),
-                {
-                    clockOut:dateTimeStr,
-                    clockOutLoc:locationStr,
-                    status:"退勤済み"
-                }
-            );
-
-            const newRef=doc(collection(db,"records"));
-
-            batch.set(
-                newRef,
-                {
-                    staff,
-                    site,
-                    clockIn:dateTimeStr,
-                    clockInLoc:locationStr,
-                    clockOut:"-",
-                    clockOutLoc:"-",
-                    status:"勤務中",
-                    timestamp:Date.now()
-                }
-            );
-
-            await batch.commit();
-
-            targetSite=`${oldSite} → ${site}`;
-
-            document.getElementById("msg").innerText=
-                `${staff} さん、${oldSite} から ${site} へ現場移動したアル！ (${dateTimeStr})`;
 
         }else{
             const workingQuery=query(
@@ -1677,8 +1427,6 @@ function renderTable(){
                 : "badge-done";
 
         const tr=document.createElement("tr");
-
-        if(highlightIds.has(r.id))tr.className="row-new";
 
         const tdStaff=document.createElement("td");
         tdStaff.textContent=r.staff||"-";
@@ -1875,13 +1623,10 @@ function exportToCSV(){
 
 <body>
 
-<!-- 打刻通知（管理者用） -->
-<div id="toastContainer"></div>
-
 <!-- 起動ロック画面 -->
 <div id="appLockScreen">
     <div class="lock-box">
-        <h2>🔒 出退勤管理システム</h2>
+        <h2>KU・DESIGN<br>WORK-STAMP</h2>
         <p>アクセスするには起動用ロックナンバーを入力してください</p>
 
         <input
@@ -1910,21 +1655,22 @@ function exportToCSV(){
 
     <div class="form-group" style="margin-top:14px;">
         <label>従業員を選択:</label>
-        <select
-            id="staffSelect"
-            onchange="window.toggleStaffInput()"
-        ></select>
-
+        <select id="staffSelect" onchange="window.toggleStaffInput()"></select>
         <input
             type="text"
             id="customStaffName"
-            placeholder="従業員名を入力してください"
+            placeholder="臨時従業員の名前を入力してください"
             style="display:none;margin-top:8px;"
+            maxlength="40"
+            autocomplete="off"
         >
+        <p id="customStaffHelp" style="display:none;margin:6px 2px 0;color:var(--text-sub);font-size:12px;line-height:1.5;">
+            臨時従業員は、出勤時に本人用ロックナンバーを設定します。退勤・現場移動時にも同じ番号が必要です。
+        </p>
     </div>
 
     <div class="form-group">
-        <label>現場名を選択（現場移動のときは移動先）:</label>
+        <label>現場名を選択（現場移動のときは移動先）：</label>
 
         <select
             id="siteSelect"
@@ -1944,10 +1690,8 @@ function exportToCSV(){
         <button class="btn-end" id="btnClockOut">退勤</button>
     </div>
 
-    <button class="btn-move" id="btnMoveSite">🚚 現場移動(現在地報告)</button>
-    <p class="move-note">
-        出勤中に別の現場へ移動するときに使います（何度でも打刻できます）
-    </p>
+    <button class="btn-move" id="btnSiteMove">🚚 現場移動（現在地報告）</button>
+    <p class="move-help">出勤中に別の現場へ移動するときに使います（何度でも打刻できます）</p>
 
     <p id="msg"></p>
 
@@ -2102,14 +1846,6 @@ function exportToCSV(){
     ">
 
     <h3>従業員名簿の編集（ロックナンバー設定）</h3>
-
-    <button
-        class="btn-lock"
-        id="btnTogglePins"
-        style="margin-top:0;margin-bottom:12px;"
-    >
-        👁 ロックナンバーを表示
-    </button>
 
     <div class="form-group" style="margin-bottom:8px;">
         <input
