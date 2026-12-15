@@ -1353,6 +1353,7 @@ async function processClockAction(type,staff,site,locationStr,tempPinHash=null,i
                 {
                     clockOut:dateTimeStr,
                     clockOutLoc:locationStr,
+                    clockOutSite:target.currentSite||target.site||"不明",
                     status:"退勤済み"
                 }
             );
@@ -1432,7 +1433,13 @@ function renderTable(){
         tdStaff.textContent=r.staff||"-";
 
         const tdSite=document.createElement("td");
-        tdSite.textContent=r.site||"-";
+        tdSite.textContent=r.currentSite||r.site||"-";
+
+        const tdSiteHistory=document.createElement("td");
+        const history=Array.isArray(r.siteHistory)?r.siteHistory:[];
+        tdSiteHistory.textContent=history.length
+            ? history.map((item,index)=>`${index+1}. ${item.site||"不明"}（${item.time||"時刻不明"}）`).join(" → ")
+            : (r.site||"-");
 
         const tdIn=document.createElement("td");
         tdIn.textContent=r.clockIn||"-";
@@ -1449,6 +1456,9 @@ function renderTable(){
         const tdOut=document.createElement("td");
         tdOut.textContent=r.clockOut||"-";
 
+        const tdOutSite=document.createElement("td");
+        tdOutSite.textContent=r.clockOutSite||((r.status==="退勤済み")?(r.currentSite||r.site||"-"):"-");
+
         const tdOutLoc=document.createElement("td");
         tdOutLoc.innerHTML=formatLocationCell(r.clockOutLoc);
 
@@ -1461,10 +1471,12 @@ function renderTable(){
 
         tr.appendChild(tdStaff);
         tr.appendChild(tdSite);
+        tr.appendChild(tdSiteHistory);
         tr.appendChild(tdIn);
         tr.appendChild(tdStatus);
         tr.appendChild(tdInLoc);
         tr.appendChild(tdOut);
+        tr.appendChild(tdOutSite);
         tr.appendChild(tdOutLoc);
         tr.appendChild(tdAction);
 
@@ -1583,16 +1595,20 @@ function exportToCSV(){
     }
 
     let csv=
-        "名前,現場名,出勤日時,状態,出勤位置,退勤日時,退勤位置\n";
+        "名前,現在/最終現場名,現場移動履歴,出勤日時,状態,出勤位置,退勤日時,退勤時現場名,退勤位置\n";
 
     records.forEach(r=>{
+        const history=Array.isArray(r.siteHistory)?r.siteHistory:[];
+        const historyText=history.map(item=>`${item.site||"不明"}（${item.time||"時刻不明"}）`).join(" → ");
         const row=[
             r.staff||"",
-            r.site||"",
+            r.currentSite||r.site||"",
+            historyText,
             r.clockIn||"",
             r.status||"",
             r.clockInLoc||"-",
             r.clockOut||"",
+            r.clockOutSite||((r.status==="退勤済み")?(r.currentSite||r.site||""):""),
             r.clockOutLoc||"-"
         ];
 
@@ -1825,11 +1841,13 @@ function exportToCSV(){
             <thead>
                 <tr>
                     <th>名前</th>
-                    <th>現場名</th>
+                    <th>現在/最終現場名</th>
+                    <th>現場移動履歴</th>
                     <th>出勤日時</th>
                     <th>状態</th>
                     <th>出勤位置</th>
                     <th>退勤日時</th>
+                    <th>退勤時現場名</th>
                     <th>退勤位置</th>
                     <th>操作</th>
                 </tr>
