@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "出退勤管理アプリ―KU・DESIGN",
+  "short_name": "KU・DESIGN",
+  "description": "KU・DESIGN WORK-STAMP 出退勤管理アプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./ku-design-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./ku-design-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
