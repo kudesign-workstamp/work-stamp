@@ -4,264 +4,71 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>出退勤管理アプリ｜KU・DESIGN</title>
-<link rel="icon" type="image/png"
- href="./ku-design-favicon-48.png">
-<link rel="apple-touch-icon"
- href="./ku-design-icon-192.png">
+<link rel="icon" type="image/png" href="./ku-design-favicon-48.png">
+<link rel="apple-touch-icon" href="./ku-design-icon-192.png">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2563eb">
 <style>
-:root{
-    --primary:#2563eb;
-    --primary-dark:#1d4ed8;
-    --success:#16a34a;
-    --danger:#dc2626;
-    --bg-color:#f8fafc;
-    --card-bg:#fff;
-    --text-main:#1e293b;
-    --text-sub:#64748b;
-    --border:#cbd5e1;
-}
-body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    padding:12px;
-    background-color:var(--bg-color);
-    color:var(--text-main);
-    margin:0;
-    -webkit-tap-highlight-color:transparent;
-}
-#appLockScreen{
-    position:fixed;
-    inset:0;
-    width:100vw;
-    height:100vh;
-    background-color:#0f172a;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:9999;
-    padding:20px;
-    box-sizing:border-box;
-}
-.lock-box{
-    background:#fff;
-    padding:24px;
-    border-radius:16px;
-    width:100%;
-    max-width:360px;
-    box-shadow:0 10px 25px rgba(0,0,0,.3);
-    text-align:center;
-}
-.lock-box h2{
-    margin-top:0;
-    color:var(--primary);
-    font-size:20px;
-    border:none;
-    padding:0;
-    justify-content:center;
-}
-.lock-box p{
-    font-size:13px;
-    color:var(--text-sub);
-    margin-bottom:20px;
-}
-.lock-box input{
-    text-align:center;
-    letter-spacing:4px;
-    font-size:24px;
-    padding:10px;
-    margin-bottom:14px;
-}
-.lock-box button{
-    width:100%;
-    background-color:var(--primary);
-    padding:14px;
-    font-size:16px;
-    border-radius:8px;
-    color:#fff;
-    border:none;
-    font-weight:bold;
-    cursor:pointer;
-}
-.lock-error{
-    color:var(--danger);
-    font-size:12px;
-    margin-top:8px;
-    min-height:18px;
-    font-weight:bold;
-}
-.card{
-    background:var(--card-bg);
-    padding:16px;
-    border-radius:12px;
-    box-shadow:0 4px 6px -1px rgba(0,0,0,.05),0 2px 4px -2px rgba(0,0,0,.05);
-    margin-bottom:16px;
-}
-h2{
-    margin-top:0;
-    color:var(--primary);
-    font-size:18px;
-    border-bottom:2px solid #e2e8f0;
-    padding-bottom:8px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-h3{
-    font-size:15px;
-    color:var(--text-sub);
-    margin-bottom:8px;
-    margin-top:20px;
-}
-.form-group{margin-bottom:14px}
-.form-group-flex{display:flex;gap:8px;margin-bottom:10px}
-label{
-    font-weight:600;
-    display:block;
-    margin-bottom:6px;
-    font-size:13px;
-    color:var(--text-sub);
-}
-select,input{
-    width:100%;
-    padding:12px;
-    font-size:16px;
-    border:1px solid var(--border);
-    border-radius:8px;
-    box-sizing:border-box;
-    background-color:#fff;
-    color:var(--text-main);
-}
+:root{--primary:#2563eb;--primary-dark:#1d4ed8;--success:#16a34a;--danger:#dc2626;--bg-color:#f8fafc;--card-bg:#fff;--text-main:#1e293b;--text-sub:#64748b;--border:#cbd5e1}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px;background-color:var(--bg-color);color:var(--text-main);margin:0;-webkit-tap-highlight-color:transparent}
+#appLockScreen{position:fixed;inset:0;width:100vw;height:100vh;background-color:#0f172a;display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px;box-sizing:border-box}
+.lock-box{background:#fff;padding:24px;border-radius:16px;width:100%;max-width:360px;box-shadow:0 10px 25px rgba(0,0,0,.3);text-align:center}
+.lock-box h2{margin-top:0;color:var(--primary);font-size:20px;border:none;padding:0;justify-content:center}
+.lock-box p{font-size:13px;color:var(--text-sub);margin-bottom:20px}
+.lock-box input{text-align:center;letter-spacing:4px;font-size:24px;padding:10px;margin-bottom:14px}
+.lock-box button{width:100%;background-color:var(--primary);padding:14px;font-size:16px;border-radius:8px;color:#fff;border:none;font-weight:bold;cursor:pointer}
+.lock-error{color:var(--danger);font-size:12px;margin-top:8px;min-height:18px;font-weight:bold}
+.card{background:var(--card-bg);padding:16px;border-radius:12px;box-shadow:0 4px 6px -1px rgba(0,0,0,.05),0 2px 4px -2px rgba(0,0,0,.05);margin-bottom:16px}
+h2{margin-top:0;color:var(--primary);font-size:18px;border-bottom:2px solid #e2e8f0;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+h3{font-size:15px;color:var(--text-sub);margin-bottom:8px;margin-top:20px}
+.form-group{margin-bottom:14px}.form-group-flex{display:flex;gap:8px;margin-bottom:10px}
+label{font-weight:600;display:block;margin-bottom:6px;font-size:13px;color:var(--text-sub)}
+select,input{width:100%;padding:12px;font-size:16px;border:1px solid var(--border);border-radius:8px;box-sizing:border-box;background-color:#fff;color:var(--text-main)}
 .btn-group{display:flex;gap:10px;margin-top:18px}
-button{
-    padding:14px;
-    font-size:16px;
-    font-weight:bold;
-    border:none;
-    border-radius:8px;
-    cursor:pointer;
-    color:#fff;
-    box-shadow:0 2px 4px rgba(0,0,0,.1);
-    transition:opacity .2s;
-}
-button:active{opacity:.8}
-.btn-start{background-color:var(--success);flex:1}
-.btn-end{background-color:var(--danger);flex:1}
+button{padding:14px;font-size:16px;font-weight:bold;border:none;border-radius:8px;cursor:pointer;color:#fff;box-shadow:0 2px 4px rgba(0,0,0,.1);transition:opacity .2s}
+button:active{opacity:.8}button:disabled{opacity:.55;cursor:not-allowed}
+.btn-start{background-color:var(--success);flex:1}.btn-end{background-color:var(--danger);flex:1}
 .btn-move{background-color:#d97706;width:100%;margin-top:12px;font-size:15px}
 .move-help{margin:8px 4px 0;text-align:center;color:var(--text-sub);font-size:12px;line-height:1.6}
 .btn-add{background-color:var(--primary);white-space:nowrap;padding:0 16px}
-.btn-csv{background-color:#0891b2;width:100%;font-size:15px}
+.btn-csv{background-color:#0891b2;width:100%;font-size:15px;margin-top:8px}
+.btn-sheet{background-color:#15803d;width:100%;font-size:15px}
 .btn-clear-all{background-color:#991b1b;width:100%;font-size:15px;margin-top:8px}
 .btn-lock{background-color:#475569;width:100%;font-size:14px;margin-top:12px}
 .btn-delete{background-color:var(--danger);padding:6px 10px;font-size:11px;border-radius:6px;box-shadow:none}
 .btn-logout{background-color:#475569;padding:8px 12px;font-size:12px}
 .table-container{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;min-width:600px;background:#fff}
-th,td{
-    border-bottom:1px solid #e2e8f0;
-    padding:10px 8px;
-    text-align:left;
-    font-size:13px;
-    white-space:nowrap;
-}
-th{background-color:#f1f5f9;color:var(--text-sub);font-weight:600}
-tr:last-child td{border-bottom:none}
-.badge-working{
-    background:#dcfce7;
-    color:#166534;
-    padding:4px 8px;
-    border-radius:6px;
-    font-weight:bold;
-    font-size:12px;
-    display:inline-block;
-}
-.badge-done{
-    background:#f1f5f9;
-    color:#475569;
-    padding:4px 8px;
-    border-radius:6px;
-    font-weight:bold;
-    font-size:12px;
-    display:inline-block;
-}
+th,td{border-bottom:1px solid #e2e8f0;padding:10px 8px;text-align:left;font-size:13px;white-space:nowrap}
+th{background-color:#f1f5f9;color:var(--text-sub);font-weight:600}tr:last-child td{border-bottom:none}
+.badge-working,.badge-done,.badge-pending{padding:4px 8px;border-radius:6px;font-weight:bold;font-size:12px;display:inline-block}
+.badge-working{background:#dcfce7;color:#166534}.badge-done{background:#f1f5f9;color:#475569}.badge-pending{background:#fef3c7;color:#92400e}
 .staff-list{list-style:none;padding:0;margin:0}
-.staff-item{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:10px 0;
-    border-bottom:1px solid #f1f5f9;
-    font-size:14px;
-}
-.staff-item:last-child{border-bottom:none}
-.staff-info span{font-weight:bold}
-.staff-info small{display:block;color:var(--text-sub);font-size:12px}
-#msg{
-    color:var(--primary);
-    font-weight:bold;
-    margin-top:12px;
-    text-align:center;
-    font-size:14px;
-    min-height:20px;
-}
-.sync-badge{
-    font-size:11px;
-    background:#dcfce7;
-    color:#166534;
-    padding:3px 8px;
-    border-radius:20px;
-    font-weight:normal;
-}
+.staff-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.staff-item:last-child{border-bottom:none}.staff-info span{font-weight:bold}.staff-info small{display:block;color:var(--text-sub);font-size:12px}
+#msg{color:var(--primary);font-weight:bold;margin-top:12px;text-align:center;font-size:14px;min-height:20px}
+.sync-badge{font-size:11px;background:#dcfce7;color:#166534;padding:3px 8px;border-radius:20px;font-weight:normal}
 .map-link{color:var(--primary);text-decoration:underline;font-size:12px}
 .admin-status{font-size:12px;color:var(--text-sub);margin-bottom:12px}
-@media(max-width:600px){
-    .form-group-flex{flex-direction:column}
-    .form-group-flex .btn-add{padding:12px;width:100%}
-}
+.sheet-note{color:var(--text-sub);font-size:12px;line-height:1.6;margin:8px 0}
+hr{margin:20px 0;border:0;border-top:1px solid #e2e8f0}
+@media(max-width:600px){.form-group-flex{flex-direction:column}.form-group-flex .btn-add{padding:12px;width:100%}}
 </style>
-
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script type="text/javascript">
-(function(){
-    emailjs.init({publicKey:"4mrUhBzvODskfQRxz"});
-})();
-</script>
-
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script type="module">
-import {initializeApp}
-    from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {
-    getFirestore,
-    collection,
-    addDoc,
-    deleteDoc,
-    doc,
-    updateDoc,
-    onSnapshot,
-    setDoc,
-    getDoc,
-    getDocs,
-    query,
-    where
+    getFirestore,collection,addDoc,doc,onSnapshot,setDoc,getDoc,getDocs,
+    query,where,runTransaction
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
 import {
-    getAuth,
-    getIdToken,
-    signInAnonymously,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
+    getAuth,getIdToken,signInAnonymously,signInWithEmailAndPassword,
+    signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-/* =====================================
-   Firebase設定
-===================================== */
-
-const ADMIN_UID = "Cvx67XLdEBMMUb9MSfpcDkUqfZD2";
-
-const firebaseConfig = {
+/* Firebase・EmailJS（従来の設定を維持） */
+const ADMIN_UID="Cvx67XLdEBMMUb9MSfpcDkUqfZD2";
+const firebaseConfig={
     apiKey:"AIzaSyDxVOTA6qpXn4_mPWyiqvINgjb1_k2Jeh8",
     authDomain:"work-stamp-app.firebaseapp.com",
     projectId:"work-stamp-app",
@@ -269,1653 +76,624 @@ const firebaseConfig = {
     messagingSenderId:"978728365973",
     appId:"1:978728365973:web:10c006305a417551061972"
 };
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
+const SHEET_URL="https://docs.google.com/spreadsheets/d/1CAnxVxm4m9HLVRno-4k38p0X5WyGhS5xPCP8kBV19Qo/edit";
+try{window.emailjs?.init({publicKey:"4mrUhBzvODskfQRxz"});}catch(e){console.warn("EmailJS初期化失敗",e);}
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-
-/* =====================================
-   PINハッシュ
-===================================== */
-
+const $=id=>document.getElementById(id);
 async function hashPin(pin){
     if(!pin)return "";
-    const cleanPin=String(pin).trim();
-    const msgUint8=new TextEncoder().encode(cleanPin);
-    const hashBuffer=await crypto.subtle.digest("SHA-256",msgUint8);
-    return Array.from(new Uint8Array(hashBuffer))
-        .map(b=>b.toString(16).padStart(2,"0"))
-        .join("");
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(pin).trim()));
+    return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 }
+const DEFAULT_HASH="03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+const DEFAULT_STAFF=[
+    {name:"山田 太郎",pinHash:"0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c"},
+    {name:"佐藤 花子",pinHash:"edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9"}
+];
+let appUnlockPinHash=DEFAULT_HASH,notificationEmail="",staffMembers=[],siteMembers=["現場A","現場B"],
+    appTitle="出退勤表(仮)",records=[],ready=false,busy=false;
 
-/* =====================================
-   アプリデータ
-===================================== */
-
-let appUnlockPinHash="03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
-let notificationEmail="";
-let staffMembers=[];
-let siteMembers=["現場A","現場B"];
-let appTitle="出退勤表(仮)";
-let records=[];
-
-/* =====================================
-   管理者判定
-===================================== */
-
-function isAdminUser(){
-    return !!auth.currentUser && auth.currentUser.uid===ADMIN_UID;
-}
-
+function isAdminUser(){return !!auth.currentUser&&auth.currentUser.uid===ADMIN_UID;}
 async function requireAdmin(){
     if(isAdminUser())return true;
-    alert("管理者としてログインしてください。");
-    return false;
+    alert("管理者としてログインしてください。");return false;
 }
+/* 同期状態：Apps Scriptだけが保存完了情報を書き込む。
+   既存の記録には影響せず、打刻時に同期待ちフラグを設定。 */
+function snapshotForArchive(r){
+    const s=v=>v==null?"":String(v);
+    return [
+        s(r.staff),s(r.site),s(r.currentSite),s(r.clockIn),s(r.clockInLoc),
+        s(r.clockOut),s(r.clockOutLoc),s(r.clockOutSite),s(r.status),s(r.timestamp),
+        s(r.clockInAt),s(r.clockOutAt),s(r.lastMoveTime),s(r.lastMoveLoc),
+        (Array.isArray(r.siteHistory)?r.siteHistory:[]).map(x=>[s(x?.site),s(x?.time),s(x?.location),s(x?.at)])
+    ];
+}
+async function archiveConfirmed(r){
+    if(r.sheetSyncPending!==false||!r.sheetSyncedFingerprint)return false;
+    return r.sheetSyncedFingerprint===await hashPin(JSON.stringify(snapshotForArchive(r)));
+}
+function pendingFields(){return {sheetSyncPending:true};}
 
-/* =====================================
-   Firestoreリアルタイム監視
-   ※ initFirebaseData の外に置いているのが重要
-===================================== */
-
-let recordsUnsubscribe=null;
-let recordsListenerGeneration=0;
-
+let recordsUnsubscribe=null,recordsListenerGeneration=0;
 function stopRecordsListener(){
     recordsListenerGeneration++;
-
-    if(recordsUnsubscribe){
-        try{
-            recordsUnsubscribe();
-        }catch(e){
-            console.warn("古いFirestore監視の解除時エラー:",e);
-        }
-        recordsUnsubscribe=null;
-    }
+    if(recordsUnsubscribe){recordsUnsubscribe();recordsUnsubscribe=null;}
 }
-
 function startRecordsListener(){
     stopRecordsListener();
-
     const generation=recordsListenerGeneration;
-    const syncStatus=document.getElementById("syncStatus");
-
-    if(syncStatus)syncStatus.innerText="同期確認中…";
-
-    if(!auth.currentUser){
-        if(syncStatus)syncStatus.innerText="⚠️ 認証待ち";
-        return;
-    }
-
-    const currentUid=auth.currentUser.uid;
-    console.log("Firestore監視開始:",currentUid);
-
-    const unsubscribe=onSnapshot(
-        collection(db,"records"),
-        snapshot=>{
-            if(generation!==recordsListenerGeneration)return;
-
-            console.log(
-                "Firestoreリアルタイム更新:",
-                snapshot.docChanges().length,
-                "件 / UID:",
-                currentUid
-            );
-
-            records=[];
-
-            snapshot.forEach(docSnap=>{
-                records.push({
-                    id:docSnap.id,
-                    ...docSnap.data()
-                });
-            });
-
-            if(syncStatus)syncStatus.innerText="🟢 リアルタイム同期中";
-            renderTable();
-        },
-        error=>{
-            if(generation!==recordsListenerGeneration){
-                console.warn("古いFirestore監視のエラーを無視:",error);
-                return;
-            }
-
-            console.error(
-                "Firestoreリアルタイム同期エラー:",
-                error.code,
-                error.message,
-                error
-            );
-
-            if(syncStatus)syncStatus.innerText="⚠️ 同期エラー";
-            recordsUnsubscribe=null;
-        }
-    );
-
-    recordsUnsubscribe=unsubscribe;
+    $("syncStatus").innerText="同期確認中…";
+    if(!auth.currentUser){$("syncStatus").innerText="⚠️ 認証待ち";return;}
+    recordsUnsubscribe=onSnapshot(collection(db,"records"),snapshot=>{
+        if(generation!==recordsListenerGeneration)return;
+        records=snapshot.docs.map(d=>({...d.data(),id:d.id}));
+        $("syncStatus").innerText=snapshot.metadata.fromCache?"キャッシュ表示":"🟢 リアルタイム同期中";
+        if(isAdminUser())renderTable();
+    },error=>{
+        if(generation!==recordsListenerGeneration)return;
+        console.error("Firestore同期エラー",error);
+        $("syncStatus").innerText="⚠️ 同期エラー";
+        recordsUnsubscribe=null;
+    });
 }
-
-/* =====================================
-   認証初期化
-===================================== */
-
 async function initAuth(){
     try{
-        const existingUser=await new Promise(resolve=>{
-            const unsubscribe=onAuthStateChanged(auth,user=>{
-                unsubscribe();
-                resolve(user);
-            });
+        const existing=await new Promise((resolve,reject)=>{
+            const unsub=onAuthStateChanged(auth,user=>{unsub();resolve(user);},reject);
         });
-
-        if(existingUser && existingUser.uid===ADMIN_UID){
-            await signOut(auth);
-            const result=await signInAnonymously(auth);
-            console.log("管理者セッションを解除して匿名認証:",result.user.uid);
-            return true;
-        }
-
-        if(existingUser){
-            console.log("既存の認証状態を確認:",existingUser.uid);
-            return true;
-        }
-
-        const result=await signInAnonymously(auth);
-        console.log("匿名認証OK:",result.user.uid);
+        if(existing?.uid===ADMIN_UID){await signOut(auth);await signInAnonymously(auth);}
+        else if(!existing)await signInAnonymously(auth);
         return true;
-
-    }catch(error){
-        console.error("認証失敗:",error);
-        alert(
-            "通信認証に失敗しました。\n\n"+
-            "エラーコード: "+error.code+"\n"+
-            "内容: "+error.message
-        );
-        return false;
-    }
+    }catch(e){console.error(e);alert("通信認証に失敗しました。\n"+e.message);return false;}
 }
-
-/* =====================================
-   ページ起動
-===================================== */
-
-window.onload=async function(){
-    const unlockBtn=document.getElementById("btnUnlockApp");
-    const unlockInput=document.getElementById("inputUnlockPin");
-
-    if(unlockBtn)unlockBtn.onclick=verifyAppUnlock;
-
-    if(unlockInput){
-        unlockInput.onkeypress=e=>{
-            if(e.key==="Enter")verifyAppUnlock();
-        };
-    }
-
-    const authSuccess=await initAuth();
-    if(!authSuccess)return;
-
-    await initFirebaseData();
-
-    /* ここでリアルタイム監視を開始 */
-    startRecordsListener();
-
-    document.getElementById("btnClockIn").onclick=()=>handleClock("in");
-    document.getElementById("btnClockOut").onclick=()=>handleClock("out");
-    document.getElementById("btnSiteMove").onclick=handleSiteMove;
-
-    document.getElementById("btnOpenAdmin").onclick=openAdminPage;
-    document.getElementById("btnCloseAdmin").onclick=closeAdminPage;
-
-    document.getElementById("btnUpdateTitle").onclick=updateTitle;
-    document.getElementById("btnUpdateEmail").onclick=updateEmail;
-    document.getElementById("btnUpdateAppUnlockPin").onclick=updateAppUnlockPin;
-    document.getElementById("btnResetSettings").onclick=resetSettingsToDefault;
-
-    document.getElementById("btnExportCSV").onclick=exportToCSV;
-    document.getElementById("btnClearAllRecords").onclick=clearAllRecords;
-
-    document.getElementById("btnAddStaff").onclick=addStaff;
-    document.getElementById("btnAddSite").onclick=addSite;
-};
-
-/* =====================================
-   Firebaseデータ読み込み
-===================================== */
-
 async function initFirebaseData(){
-    const defaultAppUnlockHash=
-        "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
-
-    const defaultStaff=[
-        {
-            name:"山田 太郎",
-            pinHash:"0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c"
-        },
-        {
-            name:"佐藤 花子",
-            pinHash:"edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9"
-        }
-    ];
-
-    appUnlockPinHash=defaultAppUnlockHash;
-    staffMembers=defaultStaff;
-    siteMembers=["現場A","現場B"];
-    appTitle="出退勤表(仮)";
-    notificationEmail="";
-
+    appUnlockPinHash=DEFAULT_HASH;staffMembers=DEFAULT_STAFF.map(s=>({...s}));
+    siteMembers=["現場A","現場B"];appTitle="出退勤表(仮)";notificationEmail="";
     try{
-        const settingsRef=doc(db,"settings","config");
-        const settingsSnap=await getDoc(settingsRef);
-
-        if(settingsSnap.exists()){
-            const data=settingsSnap.data();
-
-            appUnlockPinHash=data.appUnlockPinHash||defaultAppUnlockHash;
+        const snap=await getDoc(doc(db,"settings","config"));
+        if(snap.exists()){
+            const data=snap.data();
+            appUnlockPinHash=data.appUnlockPinHash||DEFAULT_HASH;
             appTitle=data.appTitle||"出退勤表(仮)";
             notificationEmail=data.notificationEmail||"";
-
-            siteMembers=Array.isArray(data.siteMembers)
-                ? data.siteMembers
-                : ["現場A","現場B"];
-
-            if(data.staffMembers && data.staffMembers.length>0){
-                staffMembers=await Promise.all(
-                    data.staffMembers.map(async staff=>{
-                        let pHash=staff.pinHash;
-
-                        if(!pHash && staff.pin){
-                            pHash=await hashPin(staff.pin);
-                        }
-
-                        if(!pHash){
-                            if(staff.name==="山田 太郎"){
-                                pHash=await hashPin("1111");
-                            }else if(staff.name==="佐藤 花子"){
-                                pHash=await hashPin("2222");
-                            }else{
-                                pHash=await hashPin("0000");
-                            }
-                        }
-
-                        return {
-                            name:staff.name,
-                            pinHash:pHash
-                        };
-                    })
-                );
-            }else{
-                staffMembers=defaultStaff;
+            siteMembers=Array.isArray(data.siteMembers)?data.siteMembers:["現場A","現場B"];
+            if(Array.isArray(data.staffMembers)){
+                staffMembers=await Promise.all(data.staffMembers.map(async staff=>{
+                    let pinHash=staff.pinHash;
+                    if(!pinHash&&staff.pin)pinHash=await hashPin(staff.pin);
+                    if(!pinHash)pinHash=await hashPin(staff.name==="山田 太郎"?"1111":staff.name==="佐藤 花子"?"2222":"0000");
+                    return {name:staff.name,pinHash};
+                }));
             }
-        }else{
-            appUnlockPinHash=defaultAppUnlockHash;
-            staffMembers=defaultStaff;
-            siteMembers=["現場A","現場B"];
-            appTitle="出退勤表(仮)";
-            notificationEmail="";
         }
-
-        updateUI();
-
-    }catch(error){
-        console.error("Firebaseデータ読み込み失敗:",error);
-        alert(
-            "Firebaseのデータ読み込みに失敗しました。\n\n"+
-            error.message
-        );
-    }
-}
-
-/* =====================================
-   起動ロック解除
-===================================== */
-
-async function verifyAppUnlock(){
-    const input=document.getElementById("inputUnlockPin");
-    const errEl=document.getElementById("lockErrorMsg");
-
-    const pin=input.value.trim();
-
-    if(!pin){
-        errEl.innerText="パスコードを入力するアル！";
-        return;
-    }
-
-    const enteredHash=await hashPin(pin);
-
-    if(enteredHash===appUnlockPinHash){
-        document.getElementById("appLockScreen").style.display="none";
-        input.value="";
-        errEl.innerText="";
-    }else{
-        errEl.innerText="パスコードが違うアル！";
-        input.value="";
-    }
-}
-
-/* =====================================
-   設定保存
-===================================== */
-
-async function saveSettingsToFirestore(){
-    if(!isAdminUser()){
-        alert(
-            "管理者としてログインしていないため、設定を保存できません。"
-        );
-        return false;
-    }
-
-    try{
-        const settingsRef=doc(db,"settings","config");
-
-        await setDoc(settingsRef,{
-            appUnlockPinHash,
-            appTitle,
-            notificationEmail,
-            staffMembers,
-            siteMembers
-        });
-
         updateUI();
         return true;
-
-    }catch(error){
-        console.error("設定保存エラー:",error);
-        alert(
-            "設定の保存に失敗しました。\n\n"+
-            error.message
-        );
-        return false;
-    }
+    }catch(e){console.error(e);alert("Firebaseのデータ読み込みに失敗しました。\n"+e.message);return false;}
+}
+async function verifyAppUnlock(){
+    const input=$("inputUnlockPin"),err=$("lockErrorMsg");
+    if(!ready){err.innerText="接続を確認中アル！少し待ってね。";return;}
+    if(!input.value.trim()){err.innerText="パスコードを入力するアル！";return;}
+    if(await hashPin(input.value)===appUnlockPinHash){
+        $("appLockScreen").style.display="none";input.value="";err.innerText="";
+    }else{err.innerText="パスコードが違うアル！";input.value="";}
 }
 
-/* =====================================
-   設定初期化
-===================================== */
+window.onload=async()=>{
+    $("btnUnlockApp").onclick=verifyAppUnlock;
+    $("inputUnlockPin").onkeydown=e=>{if(e.key==="Enter")verifyAppUnlock();};
+    if(!await initAuth())return;
+    if(!await initFirebaseData())return;
+    ready=true;startRecordsListener();
+    $("btnClockIn").onclick=()=>withPunchLock(()=>handleClock("in"));
+    $("btnClockOut").onclick=()=>withPunchLock(()=>handleClock("out"));
+    $("btnSiteMove").onclick=()=>withPunchLock(handleSiteMove);
+    $("btnOpenAdmin").onclick=openAdminPage;
+    $("btnCloseAdmin").onclick=closeAdminPage;
+    $("btnUpdateTitle").onclick=updateTitle;
+    $("btnUpdateEmail").onclick=updateEmail;
+    $("btnUpdateAppUnlockPin").onclick=updateAppUnlockPin;
+    $("btnResetSettings").onclick=resetSettingsToDefault;
+    $("btnExportCSV").onclick=exportToCSV;
+    $("btnOpenSheet").onclick=()=>{if(isAdminUser())window.open(SHEET_URL,"_blank","noopener,noreferrer");};
+    $("btnClearAllRecords").onclick=clearAllRecords;
+    $("btnAddStaff").onclick=addStaff;
+    $("btnAddSite").onclick=addSite;
+};
 
+/* 管理者設定 */
+async function saveSettingsToFirestore(){
+    if(!await requireAdmin())return false;
+    try{
+        await setDoc(doc(db,"settings","config"),{appUnlockPinHash,appTitle,notificationEmail,staffMembers,siteMembers},{merge:true});
+        updateUI();return true;
+    }catch(e){
+        console.error(e);alert("設定の保存に失敗しました。\n"+e.message);
+        await initFirebaseData();return false;
+    }
+}
 async function resetSettingsToDefault(){
     if(!await requireAdmin())return;
-
-    if(!confirm(
-        "設定を初期化するアル？\n"+
-        "スタッフのPINや現場リストも初期状態に戻ります。"
-    ))return;
-
+    if(!confirm("設定を初期化するアル？\nスタッフのPINや現場リストも初期状態に戻ります。"))return;
     appUnlockPinHash=await hashPin("1234");
-
-    staffMembers=[
-        {name:"山田 太郎",pinHash:await hashPin("1111")},
-        {name:"佐藤 花子",pinHash:await hashPin("2222")}
-    ];
-
-    siteMembers=["現場A","現場B"];
-    appTitle="出退勤表(仮)";
-    notificationEmail="";
-
-    const saved=await saveSettingsToFirestore();
-
-    if(saved)alert("設定を初期化したアル！");
+    staffMembers=[{name:"山田 太郎",pinHash:await hashPin("1111")},{name:"佐藤 花子",pinHash:await hashPin("2222")}];
+    siteMembers=["現場A","現場B"];appTitle="出退勤表(仮)";notificationEmail="";
+    if(await saveSettingsToFirestore())alert("設定を初期化したアル！");
 }
-
-/* =====================================
-   UI更新
-===================================== */
-
 function updateUI(){
-    const titleEl=document.getElementById("appTitleDisplay");
-
-    if(titleEl){
-        const textNode=Array.from(titleEl.childNodes)
-            .find(node=>node.nodeType===Node.TEXT_NODE);
-
-        if(textNode)textNode.nodeValue=appTitle+" ";
-    }
-
-    const titleInput=document.getElementById("inputAppTitle");
-    if(titleInput)titleInput.value=appTitle;
-
-    const emailInput=document.getElementById("inputNotificationEmail");
-    if(emailInput)emailInput.value=notificationEmail;
-
-    renderStaffOptions();
-    renderStaffManagementList();
-    renderSiteOptions();
-    renderSiteManagementList();
+    $("appTitleText").textContent=appTitle;
+    $("inputAppTitle").value=appTitle;$("inputNotificationEmail").value=notificationEmail;
+    renderStaffOptions();renderStaffManagementList();renderSiteOptions();renderSiteManagementList();
 }
-
-/* =====================================
-   起動PIN変更
-===================================== */
-
 async function updateAppUnlockPin(){
     if(!await requireAdmin())return;
-
-    const currentPin=document.getElementById("inputCurrentAppPin").value.trim();
-    const newPin=document.getElementById("inputNewAppPin").value.trim();
-
-    if(!currentPin){
-        return alert("現在の起動用ロックナンバーを入力するアル！");
-    }
-
-    if(!newPin){
-        return alert("新しい起動用ロックナンバーを入力するアル！");
-    }
-
-    const enteredHash=await hashPin(currentPin);
-
-    if(enteredHash!==appUnlockPinHash){
-        return alert("現在の起動用ロックナンバーが違います！");
-    }
-
-    appUnlockPinHash=await hashPin(newPin);
-
-    const saved=await saveSettingsToFirestore();
-
-    if(saved){
-        document.getElementById("inputCurrentAppPin").value="";
-        document.getElementById("inputNewAppPin").value="";
+    const current=$("inputCurrentAppPin").value.trim(),next=$("inputNewAppPin").value.trim();
+    if(!current)return alert("現在の起動用ロックナンバーを入力するアル！");
+    if(!next)return alert("新しい起動用ロックナンバーを入力するアル！");
+    if(await hashPin(current)!==appUnlockPinHash)return alert("現在の起動用ロックナンバーが違います！");
+    appUnlockPinHash=await hashPin(next);
+    if(await saveSettingsToFirestore()){
+        $("inputCurrentAppPin").value="";$("inputNewAppPin").value="";
         alert("起動時ロックナンバーを変更したアル！");
     }
 }
-
-/* =====================================
-   タイトル変更
-===================================== */
-
 async function updateTitle(){
     if(!await requireAdmin())return;
-
-    const newTitle=document.getElementById("inputAppTitle").value.trim();
-
-    if(!newTitle)return alert("タイトルを入力するアル！");
-
-    appTitle=newTitle;
-
-    const saved=await saveSettingsToFirestore();
-
-    if(saved)alert("タイトルを変更したアル！");
+    const next=$("inputAppTitle").value.trim();
+    if(!next)return alert("タイトルを入力するアル！");
+    appTitle=next;
+    if(await saveSettingsToFirestore())alert("タイトルを変更したアル！");
 }
-
-/* =====================================
-   通知メール変更
-===================================== */
-
 async function updateEmail(){
     if(!await requireAdmin())return;
-
-    notificationEmail=
-        document.getElementById("inputNotificationEmail").value.trim();
-
-    const saved=await saveSettingsToFirestore();
-
-    if(saved)alert("通知先メールアドレスを保存したアル！");
+    if(!$("inputNotificationEmail").checkValidity())return alert("正しいメールアドレスを入力してください。");
+    notificationEmail=$("inputNotificationEmail").value.trim();
+    if(await saveSettingsToFirestore())alert("通知先メールアドレスを保存したアル！");
 }
-
-/* =====================================
-   管理者ログイン
-===================================== */
-
 async function openAdminPage(){
-    const email=prompt(
-        "管理者のメールアドレスを入力してください："
-    );
-
+    if(busy)return;
+    if(isAdminUser()){$("adminPage").style.display="block";renderTable();return;}
+    const email=prompt("管理者のメールアドレスを入力してください：");
     if(email===null)return;
-
-    const password=prompt(
-        "管理者のパスワードを入力してください："
-    );
-
+    const password=prompt("管理者のパスワードを入力してください：");
     if(password===null)return;
-
-    try{
-        stopRecordsListener();
-        await signOut(auth);
-
-        const result=await signInWithEmailAndPassword(
-            auth,
-            email.trim(),
-            password
-        );
-
-        await getIdToken(result.user,true);
-
-        if(result.user.uid!==ADMIN_UID){
-            await signOut(auth);
-            await signInAnonymously(auth);
-            startRecordsListener();
-
-            alert(
-                "このアカウントは管理者として登録されていません。"
-            );
-            return;
-        }
-
-        console.log("管理者ログインOK:",result.user.uid);
-
-        startRecordsListener();
-
-        document.getElementById("adminPage").style.display="block";
-
-        window.scrollTo({
-            top:document.getElementById("adminPage").offsetTop,
-            behavior:"smooth"
-        });
-
-    }catch(error){
-        console.error(
-            "管理者ログイン失敗:",
-            error.code,
-            error.message
-        );
-
+    await withPunchLock(async()=>{
         try{
-            await signInAnonymously(auth);
-            startRecordsListener();
-        }catch(anonymousError){
-            console.error(
-                "匿名再ログイン失敗:",
-                anonymousError
-            );
+            stopRecordsListener();await signOut(auth);
+            const result=await signInWithEmailAndPassword(auth,email.trim(),password);
+            await getIdToken(result.user,true);
+            if(result.user.uid!==ADMIN_UID){
+                await signOut(auth);await signInAnonymously(auth);startRecordsListener();
+                return alert("このアカウントは管理者として登録されていません。");
+            }
+            startRecordsListener();$("adminPage").style.display="block";
+            renderTable();
+            window.scrollTo({top:$("adminPage").offsetTop,behavior:"smooth"});
+        }catch(e){
+            console.error(e);$("adminPage").style.display="none";
+            try{if(auth.currentUser)await signOut(auth);await signInAnonymously(auth);startRecordsListener();}catch(err){console.error(err);}
+            alert("管理者ログインに失敗しました。\n"+(e.code||e.message));
         }
-
-        alert(
-            "管理者ログインに失敗しました。\n\n"+
-            "エラーコード: "+error.code
-        );
-    }
-}
-
-/* =====================================
-   管理者画面を閉じる
-===================================== */
-
-async function closeAdminPage(){
-    document.getElementById("adminPage").style.display="none";
-
-    try{
-        stopRecordsListener();
-        await signOut(auth);
-        await signInAnonymously(auth);
-        startRecordsListener();
-
-        console.log("管理者ログアウト → 匿名認証");
-
-    }catch(error){
-        console.error("管理者ログアウトエラー:",error);
-        alert(
-            "管理者ログアウトに失敗しました。\n\n"+
-            error.message
-        );
-    }
-}
-
-/* =====================================
-   従業員選択肢
-===================================== */
-
-function renderStaffOptions(){
-    const select=document.getElementById("staffSelect");
-    if(!select)return;
-
-    const currentVal=select.value;
-    select.innerHTML="";
-
-    const placeholder=document.createElement("option");
-    placeholder.value="";
-    placeholder.textContent="—従業員を選択—";
-    placeholder.disabled=true;
-    placeholder.selected=true;
-    select.appendChild(placeholder);
-
-    staffMembers.forEach(staff=>{
-        const option=document.createElement("option");
-        option.value=staff.name;
-        option.textContent=staff.name;
-        select.appendChild(option);
     });
+}
+async function closeAdminPage(){
+    if(busy)return;
+    await withPunchLock(async()=>{
+        $("adminPage").style.display="none";$("attendanceTable").replaceChildren();
+        try{stopRecordsListener();await signOut(auth);await signInAnonymously(auth);startRecordsListener();}
+        catch(e){console.error(e);alert("管理者ログアウトに失敗しました。\n"+e.message);}
+    });
+}
 
-    const tempOption=document.createElement("option");
-    tempOption.value="__TEMP__";
-    tempOption.textContent="【直接入力する】";
-    select.appendChild(tempOption);
-
-    if(staffMembers.some(s=>s.name===currentVal)||currentVal==="__TEMP__"){
-        select.value=currentVal;
-    }else{
-        select.value="";
-    }
+/* 従業員・現場選択と名簿 */
+function fillSelect(select,items,placeholder,special){
+    const value=select.value;select.replaceChildren();
+    const first=new Option(placeholder,"",true,true);first.disabled=true;select.appendChild(first);
+    items.forEach(item=>select.appendChild(new Option(item,item)));
+    select.appendChild(new Option("【直接入力する】",special));
+    select.value=items.includes(value)||value===special?value:"";
+}
+function renderStaffOptions(){
+    fillSelect($("staffSelect"),staffMembers.map(s=>s.name),"—従業員を選択—","__TEMP__");
     window.toggleStaffInput();
 }
-
-window.toggleStaffInput=function(){
-    const select=document.getElementById("staffSelect");
-    const input=document.getElementById("customStaffName");
-    const help=document.getElementById("customStaffHelp");
-    if(!select||!input||!help)return;
-    const isTemp=select.value==="__TEMP__";
-    input.style.display=isTemp?"block":"none";
-    help.style.display=isTemp?"block":"none";
-    if(!isTemp)input.value="";
+window.toggleStaffInput=()=>{
+    const temp=$("staffSelect").value==="__TEMP__";
+    $("customStaffName").style.display=temp?"block":"none";$("customStaffHelp").style.display=temp?"block":"none";
+    if(!temp)$("customStaffName").value="";
 };
-
-/* =====================================
-   従業員管理リスト
-===================================== */
-
+function deleteButton(handler){
+    const button=document.createElement("button");
+    button.className="btn-delete";button.textContent="削除";button.onclick=handler;return button;
+}
 function renderStaffManagementList(){
-    const list=document.getElementById("staffListDisplay");
-    if(!list)return;
-
-    list.innerHTML="";
-
+    const list=$("staffListDisplay");list.replaceChildren();
     staffMembers.forEach((staff,index)=>{
-        const li=document.createElement("li");
-        li.className="staff-item";
-
-        const info=document.createElement("div");
-        info.className="staff-info";
-
-        const name=document.createElement("span");
-        name.textContent=staff.name;
-
-        const small=document.createElement("small");
-        small.textContent="ロックナンバー: **** (保護されています)";
-
-        info.appendChild(name);
-        info.appendChild(small);
-
-        const button=document.createElement("button");
-        button.className="btn-delete";
-        button.textContent="削除";
-        button.onclick=()=>removeStaff(index);
-
-        li.appendChild(info);
-        li.appendChild(button);
-        list.appendChild(li);
+        const li=document.createElement("li");li.className="staff-item";
+        const info=document.createElement("div");info.className="staff-info";
+        const name=document.createElement("span");name.textContent=staff.name;
+        const small=document.createElement("small");small.textContent="ロックナンバー: ****";
+        info.append(name,small);li.append(info,deleteButton(()=>removeStaff(index)));list.appendChild(li);
     });
 }
-
-/* =====================================
-   従業員追加
-===================================== */
-
 async function addStaff(){
     if(!await requireAdmin())return;
-
-    const inputName=document.getElementById("newStaffName");
-    const inputPin=document.getElementById("newStaffPin");
-
-    const name=inputName.value.trim();
-    const pin=inputPin.value.trim();
-
+    const name=$("newStaffName").value.trim(),pin=$("newStaffPin").value.trim();
     if(!name)return alert("従業員名を入力するアル！");
+    if(name==="__TEMP__")return alert("この名前は使用できません。");
     if(!pin)return alert("従業員のロックナンバーを入力するアル！");
-
-    if(staffMembers.some(s=>s.name===name)){
-        return alert("もう登録されている名前アル！");
-    }
-
-    staffMembers.push({
-        name,
-        pinHash:await hashPin(pin)
-    });
-
-    const saved=await saveSettingsToFirestore();
-
-    if(saved){
-        inputName.value="";
-        inputPin.value="";
+    if(staffMembers.some(s=>s.name===name))return alert("もう登録されている名前アル！");
+    staffMembers.push({name,pinHash:await hashPin(pin)});
+    if(await saveSettingsToFirestore()){
+        $("newStaffName").value="";$("newStaffPin").value="";
         alert("新しい従業員を追加したアル！");
     }
 }
-
-/* =====================================
-   従業員削除
-===================================== */
-
 async function removeStaff(index){
-    if(!await requireAdmin())return;
-    if(!staffMembers[index])return;
-
+    if(!await requireAdmin()||!staffMembers[index])return;
     if(confirm("「"+staffMembers[index].name+"」を削除するアルか？")){
-        staffMembers.splice(index,1);
-        await saveSettingsToFirestore();
+        staffMembers.splice(index,1);await saveSettingsToFirestore();
     }
 }
-
-/* =====================================
-   現場選択肢
-===================================== */
-
 function renderSiteOptions(){
-    const select=document.getElementById("siteSelect");
-    if(!select)return;
-
-    const currentVal=select.value;
-    select.innerHTML="";
-
-    const placeholder=document.createElement("option");
-    placeholder.value="";
-    placeholder.textContent="—現場名を選択—";
-    placeholder.disabled=true;
-    placeholder.selected=true;
-    select.appendChild(placeholder);
-
-    siteMembers.forEach(site=>{
-        const option=document.createElement("option");
-        option.value=site;
-        option.textContent=site;
-        select.appendChild(option);
-    });
-
-    const customOption=document.createElement("option");
-    customOption.value="__OTHER__";
-    customOption.textContent="【直接入力する】";
-    select.appendChild(customOption);
-
-    if(siteMembers.includes(currentVal)||currentVal==="__OTHER__"){
-        select.value=currentVal;
-    }else{
-        select.value="";
-    }
-
-    window.toggleSiteInput();
+    fillSelect($("siteSelect"),siteMembers,"—現場名を選択—","__OTHER__");window.toggleSiteInput();
 }
-
-/* =====================================
-   現場管理リスト
-===================================== */
-
-function renderSiteManagementList(){
-    const list=document.getElementById("siteListDisplay");
-    if(!list)return;
-
-    list.innerHTML="";
-
-    siteMembers.forEach((site,index)=>{
-        const li=document.createElement("li");
-        li.className="staff-item";
-
-        const span=document.createElement("span");
-        span.textContent=site;
-
-        const button=document.createElement("button");
-        button.className="btn-delete";
-        button.textContent="削除";
-        button.onclick=()=>removeSite(index);
-
-        li.appendChild(span);
-        li.appendChild(button);
-        list.appendChild(li);
-    });
-}
-
-/* =====================================
-   現場直接入力表示
-===================================== */
-
-window.toggleSiteInput=function(){
-    const select=document.getElementById("siteSelect");
-    const customInput=document.getElementById("customSiteName");
-
-    if(!select||!customInput)return;
-
-    customInput.style.display=
-        select.value==="__OTHER__" ? "block" : "none";
+window.toggleSiteInput=()=>{
+    const custom=$("siteSelect").value==="__OTHER__";
+    $("customSiteName").style.display=custom?"block":"none";
 };
-
-/* =====================================
-   現場追加
-===================================== */
-
+function renderSiteManagementList(){
+    const list=$("siteListDisplay");list.replaceChildren();
+    siteMembers.forEach((site,index)=>{
+        const li=document.createElement("li");li.className="staff-item";
+        const span=document.createElement("span");span.textContent=site;
+        li.append(span,deleteButton(()=>removeSite(index)));list.appendChild(li);
+    });
+}
 async function addSite(){
     if(!await requireAdmin())return;
-
-    const input=document.getElementById("newSiteName");
-    const site=input.value.trim();
-
+    const site=$("newSiteName").value.trim();
     if(!site)return alert("現場名を入力するアル！");
-
-    if(siteMembers.indexOf(site)!==-1){
-        return alert("もう登録されているアル！");
-    }
-
-    siteMembers.push(site);
-
-    const saved=await saveSettingsToFirestore();
-
-    if(saved)input.value="";
+    if(site==="__OTHER__")return alert("この名前は使用できません。");
+    if(siteMembers.includes(site))return alert("もう登録されているアル！");
+    siteMembers.push(site);if(await saveSettingsToFirestore())$("newSiteName").value="";
 }
-
-/* =====================================
-   現場削除
-===================================== */
-
 async function removeSite(index){
-    if(!await requireAdmin())return;
-    if(!siteMembers[index])return;
-
+    if(!await requireAdmin()||!siteMembers[index])return;
     if(confirm("「"+siteMembers[index]+"」を削除するアルか？")){
-        siteMembers.splice(index,1);
-        await saveSettingsToFirestore();
+        siteMembers.splice(index,1);await saveSettingsToFirestore();
     }
 }
 
-/* =====================================
-   出退勤
-===================================== */
-
+/* 打刻・GPS・現場移動：同じ端末での連打を防止 */
+async function withPunchLock(action){
+    if(busy)return;
+    busy=true;
+    const buttons=["btnClockIn","btnClockOut","btnSiteMove","btnOpenAdmin","btnCloseAdmin","btnClearAllRecords"];
+    buttons.forEach(id=>$(id).disabled=true);
+    try{await action();}
+    catch(e){console.error("操作エラー",e);$("msg").innerText="";alert("操作に失敗しました。\n"+e.message);}
+    finally{busy=false;buttons.forEach(id=>$(id).disabled=false);}
+}
+function selectedStaff(){
+    const selected=$("staffSelect").value;
+    if(!selected){alert("従業員を選ぶアル！");return null;}
+    const temporary=selected==="__TEMP__";
+    const staff=temporary?$("customStaffName").value.trim():selected;
+    if(!staff){alert("臨時従業員の名前を入力してください。");return null;}
+    if(temporary&&staffMembers.some(s=>s.name===staff)){
+        alert("登録済みの従業員と同じ名前は使用できません。従業員一覧から選択してください。");return null;
+    }
+    const member=staffMembers.find(s=>s.name===staff);
+    if(!temporary&&!member){alert("従業員データが見つからないアル！");return null;}
+    return {staff,temporary,member};
+}
+function selectedSite(){return $("siteSelect").value==="__OTHER__"?$("customSiteName").value.trim():$("siteSelect").value;}
+async function findActive(staff){
+    const result=await getDocs(query(collection(db,"records"),where("staff","==",staff),where("status","==","勤務中")));
+    if(result.size>1)throw new Error("勤務中の記録が複数あります。管理者に確認してください。");
+    return result.docs[0]||null;
+}
+async function authenticateStaff(person,activeData,newShift){
+    const {staff,temporary,member}=person;
+    if(temporary&&newShift){
+        const pin=prompt(staff+" さん、臨時用ロックナンバーを設定してください（4～8桁）：");
+        if(pin===null)return null;
+        if(!/^\d{4,8}$/.test(pin)){alert("ロックナンバーは数字4～8桁で設定してください。");return null;}
+        const again=prompt("確認のため、同じロックナンバーをもう一度入力してください：");
+        if(again===null)return null;
+        if(pin!==again){alert("ロックナンバーが一致しません。");return null;}
+        return await hashPin(pin);
+    }
+    if(!newShift&&Boolean(activeData?.temporaryStaff)!==temporary){
+        alert("従業員の登録区分が出勤記録と一致しません。");return null;
+    }
+    const expected=temporary?activeData?.tempPinHash:member?.pinHash;
+    if(!expected){alert("ロックナンバーの設定を確認してください。");return null;}
+    const pin=prompt(staff+" さん、"+(temporary?"設定した臨時用":"")+"ロックナンバーを入力してください：");
+    if(pin===null)return null;
+    const entered=await hashPin(pin);
+    if(entered!==expected){alert("ロックナンバーが違うアル！本人以外は操作できないヨ！");return null;}
+    return entered;
+}
+function getLocation(){
+    return new Promise(resolve=>{
+        if(!navigator.geolocation)return resolve("位置情報非対応");
+        navigator.geolocation.getCurrentPosition(
+            p=>resolve(p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5)),
+            ()=>resolve("取得失敗(許可拒否等)"),
+            {timeout:10000,enableHighAccuracy:true}
+        );
+    });
+}
+function displayTime(now){
+    const z=n=>String(n).padStart(2,"0");
+    return z(now.getMonth()+1)+"/"+z(now.getDate())+" "+z(now.getHours())+":"+z(now.getMinutes())+":"+z(now.getSeconds());
+}
+function validActive(r,person,entered){
+    if(!r||r.status!=="勤務中"||r.staff!==person.staff)throw new Error("勤務状態が変わりました。再度確認してください。");
+    if(Boolean(r.temporaryStaff)!==person.temporary||(person.temporary&&r.tempPinHash!==entered))throw new Error("従業員情報が変わりました。");
+}
 async function handleClock(type){
-    const selectedStaff=document.getElementById("staffSelect").value;
-    if(!selectedStaff)return alert("従業員を選ぶアル！");
-
-    const isTemporary=selectedStaff==="__TEMP__";
-    let staffName=selectedStaff;
-    let tempPinHash=null;
-
-    if(isTemporary){
-        staffName=document.getElementById("customStaffName").value.trim();
-        if(!staffName)return alert("臨時従業員の名前を入力してください。");
-        if(staffMembers.some(s=>s.name===staffName)){
-            return alert("登録済みの従業員と同じ名前は使用できません。従業員一覧から選択してください。");
-        }
-
-        if(type==="in"){
-            const pin=prompt(`${staffName} さん、臨時用ロックナンバーを設定してください（4～8桁）：`);
-            if(pin===null)return;
-            if(!/^\d{4,8}$/.test(pin))return alert("ロックナンバーは数字4～8桁で設定してください。");
-            const confirmPin=prompt("確認のため、同じロックナンバーをもう一度入力してください：");
-            if(confirmPin===null)return;
-            if(pin!==confirmPin)return alert("ロックナンバーが一致しません。");
-            tempPinHash=await hashPin(pin);
-        }else{
-            const activeQuery=query(collection(db,"records"),where("staff","==",staffName),where("status","==","勤務中"));
-            const activeSnapshot=await getDocs(activeQuery);
-            if(activeSnapshot.empty)return alert(`${staffName} さんの出勤中記録が見つかりません。`);
-            const activeData=activeSnapshot.docs[0].data();
-            if(!activeData.temporaryStaff||!activeData.tempPinHash){
-                return alert("この名前の出勤記録は臨時従業員の記録ではありません。");
-            }
-            const pin=prompt(`${staffName} さん、設定した臨時用ロックナンバーを入力してください：`);
-            if(pin===null)return;
-            if(await hashPin(pin)!==activeData.tempPinHash)return alert("ロックナンバーが違います。");
-            tempPinHash=activeData.tempPinHash;
-        }
+    const person=selectedStaff();if(!person)return;
+    const {staff,temporary}=person;
+    const isIn=type==="in";
+    const site=isIn?selectedSite():"";
+    if(isIn&&!site)return alert("現場名を選ぶか入力するアル！");
+    const active=await findActive(staff);
+    if(isIn&&active)return alert(staff+"さんは、もう出勤してるアル！\n先に退勤打刻してから、もう一度出勤するヨ！");
+    if(!isIn&&!active)return alert(staff+"さんは、まだ出勤してないアル！\n先に出勤打刻するヨ！");
+    const entered=await authenticateStaff(person,active?.data(),isIn);
+    if(entered===null)return;
+    $("msg").innerText="位置情報を取得中アル…";
+    const location=await getLocation(),now=new Date(),time=displayTime(now),at=now.toISOString();
+    let targetSite=site;
+    if(isIn){
+        if(await findActive(staff)){$("msg").innerText="";return alert("既に出勤中の記録があるアル！");}
+        await addDoc(collection(db,"records"),{
+            staff,site,currentSite:site,siteHistory:[{site,time,location,at}],
+            clockIn:time,clockInAt:at,clockInLoc:location,clockOut:"-",clockOutLoc:"-",
+            status:"勤務中",timestamp:now.getTime(),...pendingFields(),
+            ...(temporary?{temporaryStaff:true,tempPinHash:entered}:{})
+        });
     }else{
-        const staffObj=staffMembers.find(s=>s.name===staffName);
-        if(!staffObj)return alert("従業員データが見つからないアル！");
-        const enteredPin=prompt(`${staffName} さん、ロックナンバーを入力してください：`);
-        if(enteredPin===null)return;
-        const enteredHash=await hashPin(enteredPin);
-        if(enteredHash!==staffObj.pinHash){
-            return alert("ロックナンバーが違うアル！本人以外は打刻できないヨ！");
-        }
+        targetSite=await runTransaction(db,async tx=>{
+            const snap=await tx.get(active.ref),r=snap.data();
+            validActive(r,person,entered);
+            const current=r.currentSite||r.site||"不明";
+            tx.update(active.ref,{clockOut:time,clockOutAt:at,clockOutLoc:location,clockOutSite:current,status:"退勤済み",...pendingFields()});
+            return current;
+        });
     }
-
-    let site="";
-    if(type==="in"){
-        site=document.getElementById("siteSelect").value;
-        if(site==="__OTHER__"){
-            site=document.getElementById("customSiteName").value.trim();
-            if(!site)return alert("現場名を入力するアル！");
-        }
-        if(!site)return alert("現場名を選ぶか入力するアル！");
-    }
-
-    const msgEl=document.getElementById("msg");
-    msgEl.innerText="位置情報を取得中アル…";
-    const submit=(locationStr)=>processClockAction(type,staffName,site,locationStr,tempPinHash,isTemporary);
-
-    if(!navigator.geolocation){submit("位置情報非対応");return;}
-    navigator.geolocation.getCurrentPosition(
-        position=>submit(`${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}`),
-        error=>{
-            console.warn("位置情報取得エラー:",error.message);
-            submit("取得失敗(許可拒否等)");
-        },
-        {timeout:10000,enableHighAccuracy:true}
-    );
+    const action=isIn?"出勤":"退勤";
+    $("msg").innerText=staff+" さん、"+action+"打刻したアル！ ("+time+")";
+    sendNotificationEmail({staff,type:action,site:targetSite,time,location});
 }
-
-/* =====================================
-   打刻処理
-===================================== */
-
 async function handleSiteMove(){
-    const selectedStaff=document.getElementById("staffSelect").value;
-    if(!selectedStaff)return alert("従業員を選ぶアル！");
-    const isTemporary=selectedStaff==="__TEMP__";
-    const staffName=isTemporary?document.getElementById("customStaffName").value.trim():selectedStaff;
-    if(!staffName)return alert("臨時従業員の名前を入力してください。");
-
-    let destination=document.getElementById("siteSelect").value;
-    if(destination==="__OTHER__"){
-        destination=document.getElementById("customSiteName").value.trim();
-    }
+    const person=selectedStaff();if(!person)return;
+    const destination=selectedSite();
     if(!destination)return alert("移動先の現場名を選ぶか入力するアル！");
-
-    const staffObj=staffMembers.find(s=>s.name===staffName);
-    if(!isTemporary&&!staffObj)return alert("従業員データが見つからないアル！");
-
-    try{
-        const workingQuery=query(
-            collection(db,"records"),
-            where("staff","==",staffName),
-            where("status","==","勤務中")
-        );
-        const snapshot=await getDocs(workingQuery);
-        if(snapshot.empty)return alert(`${staffName}さんは出勤中ではないため、現場移動はできないアル！`);
-
-        const activeDoc=snapshot.docs[0];
-        const activeData=activeDoc.data();
-        if(isTemporary){
-            if(!activeData.temporaryStaff||!activeData.tempPinHash)return alert("この名前の出勤記録は臨時従業員の記録ではありません。");
-            const pin=prompt(`${staffName} さん、設定した臨時用ロックナンバーを入力してください：`);
-            if(pin===null)return;
-            if(await hashPin(pin)!==activeData.tempPinHash)return alert("ロックナンバーが違います。");
-        }else{
-            const enteredPin=prompt(`${staffName} さん、ロックナンバーを入力してください：`);
-            if(enteredPin===null)return;
-            if(await hashPin(enteredPin)!==staffObj.pinHash)return alert("ロックナンバーが違うアル！本人以外は操作できないヨ！");
-        }
-        const previousSite=activeData.currentSite||activeData.site||"不明";
-        if(destination===previousSite){
-            return alert("現在と同じ現場が選択されているアル！");
-        }
-
-        const getLocation=()=>new Promise(resolve=>{
-            if(!navigator.geolocation)return resolve("位置情報非対応");
-            navigator.geolocation.getCurrentPosition(
-                pos=>resolve(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
-                ()=>resolve("取得失敗(許可拒否等)"),
-                {timeout:10000,enableHighAccuracy:true}
-            );
-        });
-
-        document.getElementById("msg").innerText="現場移動の位置情報を取得中アル…";
-        const locationStr=await getLocation();
-        const now=new Date();
-        const dateTimeStr=
-            `${String(now.getMonth()+1).padStart(2,"0")}/${String(now.getDate()).padStart(2,"0")} `+
-            `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
-        const history=Array.isArray(activeData.siteHistory)?activeData.siteHistory.slice():[
-            {site:previousSite,time:activeData.clockIn||"",location:activeData.clockInLoc||""}
+    const active=await findActive(person.staff);
+    if(!active)return alert(person.staff+"さんは出勤中ではないため、現場移動はできないアル！");
+    const entered=await authenticateStaff(person,active.data(),false);
+    if(entered===null)return;
+    if((active.data().currentSite||active.data().site)===destination)return alert("現在と同じ現場が選択されているアル！");
+    $("msg").innerText="現場移動の位置情報を取得中アル…";
+    const location=await getLocation(),now=new Date(),time=displayTime(now),at=now.toISOString();
+    const previousSite=await runTransaction(db,async tx=>{
+        const snap=await tx.get(active.ref),r=snap.data();
+        validActive(r,person,entered);
+        const previous=r.currentSite||r.site||"不明";
+        if(destination===previous)throw new Error("現在と同じ現場が選択されているアル！");
+        const history=Array.isArray(r.siteHistory)&&r.siteHistory.length?r.siteHistory.slice():[
+            {site:previous,time:r.clockIn||"",location:r.clockInLoc||"",at:r.clockInAt||""}
         ];
-        history.push({site:destination,time:dateTimeStr,location:locationStr});
-
-        await updateDoc(doc(db,"records",activeDoc.id),{
-            site:destination,
-            currentSite:destination,
-            siteHistory:history,
-            lastMoveTime:dateTimeStr,
-            lastMoveLoc:locationStr
+        history.push({site:destination,time,location,at});
+        tx.update(active.ref,{
+            site:destination,currentSite:destination,siteHistory:history,
+            lastMoveTime:time,lastMoveLoc:location,...pendingFields()
         });
-
-        document.getElementById("msg").innerText=
-            `${staffName} さん、${previousSite} から ${destination} へ現場移動を報告したアル！ (${dateTimeStr})`;
-
-        if(notificationEmail){
-            sendNotificationEmail(notificationEmail,{
-                staff:staffName,
-                type:"現場移動",
-                site:destination,
-                time:dateTimeStr,
-                location:locationStr
-            });
-        }
-    }catch(error){
-        console.error("現場移動処理エラー:",error);
-        document.getElementById("msg").innerText="";
-        alert("現場移動の報告に失敗しました。\n\n"+error.message);
-    }
+        return previous;
+    });
+    $("msg").innerText=person.staff+" さん、"+previousSite+" から "+destination+" へ現場移動を報告したアル！ ("+time+")";
+    sendNotificationEmail({staff:person.staff,type:"現場移動",site:destination,time,location});
 }
-
-async function processClockAction(type,staff,site,locationStr,tempPinHash=null,isTemporary=false){
+function sendNotificationEmail(data){
+    if(!notificationEmail)return;
     try{
-        const now=new Date();
-
-        const month=String(now.getMonth()+1).padStart(2,"0");
-        const day=String(now.getDate()).padStart(2,"0");
-        const hours=String(now.getHours()).padStart(2,"0");
-        const minutes=String(now.getMinutes()).padStart(2,"0");
-        const seconds=String(now.getSeconds()).padStart(2,"0");
-
-        const dateTimeStr=
-            `${month}/${day} ${hours}:${minutes}:${seconds}`;
-
-        const actionTypeStr=type==="in" ? "出勤" : "退勤";
-        let targetSite=site;
-
-        if(type==="in"){
-            const workingQuery=query(
-                collection(db,"records"),
-                where("staff","==",staff),
-                where("status","==","勤務中")
-            );
-
-            const workingSnapshot=await getDocs(workingQuery);
-
-            if(!workingSnapshot.empty){
-                document.getElementById("msg").innerText="";
-
-                return alert(
-                    `${staff}さんは、もう出勤してるアル！\n`+
-                    "先に退勤打刻してから、もう一度出勤するヨ！"
-                );
-            }
-
-            await addDoc(
-                collection(db,"records"),
-                {
-                    staff,
-                    site,
-                    currentSite:site,
-                    siteHistory:[{site,time:dateTimeStr,location:locationStr}],
-                    clockIn:dateTimeStr,
-                    clockInLoc:locationStr,
-                    clockOut:"-",
-                    clockOutLoc:"-",
-                    status:"勤務中",
-                    timestamp:Date.now(),
-                    ...(isTemporary ? {temporaryStaff:true,tempPinHash} : {})
-                }
-            );
-
-            document.getElementById("msg").innerText=
-                `${staff} さん、出勤打刻したアル！ (${dateTimeStr})`;
-
-        }else{
-            const workingQuery=query(
-                collection(db,"records"),
-                where("staff","==",staff),
-                where("status","==","勤務中")
-            );
-
-            const workingSnapshot=await getDocs(workingQuery);
-
-            const targetDoc=
-                workingSnapshot.empty
-                    ? null
-                    : workingSnapshot.docs[0];
-
-            const target=targetDoc
-                ? {id:targetDoc.id,...targetDoc.data()}
-                : null;
-
-            if(!target){
-                document.getElementById("msg").innerText="";
-
-                return alert(
-                    `${staff}さんは、まだ出勤してないアル！\n`+
-                    "先に出勤打刻するヨ！"
-                );
-            }
-
-            targetSite=target.site;
-
-            await updateDoc(
-                doc(db,"records",target.id),
-                {
-                    clockOut:dateTimeStr,
-                    clockOutLoc:locationStr,
-                    clockOutSite:target.currentSite||target.site||"不明",
-                    status:"退勤済み"
-                }
-            );
-
-            document.getElementById("msg").innerText=
-                `${staff} さん、退勤打刻したアル！ (${dateTimeStr})`;
-        }
-
-        if(notificationEmail){
-            sendNotificationEmail(
-                notificationEmail,
-                {
-                    staff,
-                    type:actionTypeStr,
-                    site:targetSite||"不明",
-                    time:dateTimeStr,
-                    location:locationStr
-                }
-            );
-        }
-
-    }catch(error){
-        console.error("打刻処理エラー:",error);
-
-        alert(
-            "打刻処理に失敗しました。\n\n"+
-            error.message
-        );
-    }
+        if(!window.emailjs)throw new Error("EmailJSを読み込めません");
+        window.emailjs.send("service_dis5gyi","template_p2ghsr8",{
+            to_email:notificationEmail,staff_name:data.staff,action_type:data.type,
+            site_name:data.site,time:data.time,location:data.location
+        }).catch(e=>console.error("通知メール送信失敗",e));
+    }catch(e){console.error("通知メール送信失敗",e);}
 }
 
-/* =====================================
-   メール通知
-===================================== */
-
-function sendNotificationEmail(toEmail,data){
-    emailjs.send(
-        "service_dis5gyi",
-        "template_p2ghsr8",
-        {
-            to_email:toEmail,
-            staff_name:data.staff,
-            action_type:data.type,
-            site_name:data.site,
-            time:data.time,
-            location:data.location
-        }
-    ).then(
-        ()=>{},
-        err=>console.error("通知メール送信失敗:",err)
-    );
+/* 管理者一覧・スプレッドシートの保存確認 */
+function appendTextCell(row,value){
+    const td=row.insertCell();td.textContent=value??"-";return td;
 }
-
-/* =====================================
-   打刻表
-===================================== */
-
+function badgeCell(row,value,css){
+    const td=row.insertCell(),badge=document.createElement("span");
+    badge.className=css;badge.textContent=value;td.appendChild(badge);return badge;
+}
+function formatLocationCell(td,loc){
+    const text=String(loc||"-");
+    if(!/^[-+]?\d+(\.\d+)?,\s*[-+]?\d+(\.\d+)?$/.test(text)){td.textContent=text;return;}
+    const a=document.createElement("a");a.href="https://maps.google.com/?q="+encodeURIComponent(text);
+    a.target="_blank";a.rel="noopener noreferrer";a.className="map-link";a.textContent="📍 現在地を確認する";td.appendChild(a);
+}
+function historyText(r){
+    const h=Array.isArray(r.siteHistory)?r.siteHistory:[];
+    return h.length?h.map((x,i)=>(i+1)+". "+(x.site||"不明")+"（"+(x.time||"時刻不明")+"）").join(" → "):r.site||"-";
+}
 function renderTable(){
-    const tbody=document.getElementById("attendanceTable");
-    if(!tbody)return;
-
-    tbody.innerHTML="";
-
-    const sortedRecords=[...records].sort(
-        (a,b)=>(b.timestamp||0)-(a.timestamp||0)
-    );
-
-    sortedRecords.forEach(r=>{
-        const badgeClass=
-            r.status==="勤務中"
-                ? "badge-working"
-                : "badge-done";
-
+    const tbody=$("attendanceTable");tbody.replaceChildren();
+    if(!isAdminUser())return;
+    const sorted=[...records].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+    sorted.forEach(r=>{
         const tr=document.createElement("tr");
-
-        const tdStaff=document.createElement("td");
-        tdStaff.textContent=r.staff||"-";
-
-        const tdSite=document.createElement("td");
-        tdSite.textContent=r.currentSite||r.site||"-";
-
-        const tdSiteHistory=document.createElement("td");
-        const history=Array.isArray(r.siteHistory)?r.siteHistory:[];
-        tdSiteHistory.textContent=history.length
-            ? history.map((item,index)=>`${index+1}. ${item.site||"不明"}（${item.time||"時刻不明"}）`).join(" → ")
-            : (r.site||"-");
-
-        const tdIn=document.createElement("td");
-        tdIn.textContent=r.clockIn||"-";
-
-        const tdStatus=document.createElement("td");
-        const badge=document.createElement("span");
-        badge.className=badgeClass;
-        badge.textContent=r.status||"-";
-        tdStatus.appendChild(badge);
-
-        const tdInLoc=document.createElement("td");
-        tdInLoc.innerHTML=formatLocationCell(r.clockInLoc);
-
-        const tdOut=document.createElement("td");
-        tdOut.textContent=r.clockOut||"-";
-
-        const tdOutSite=document.createElement("td");
-        tdOutSite.textContent=r.clockOutSite||((r.status==="退勤済み")?(r.currentSite||r.site||"-"):"-");
-
-        const tdOutLoc=document.createElement("td");
-        tdOutLoc.innerHTML=formatLocationCell(r.clockOutLoc);
-
-        const tdAction=document.createElement("td");
-        const deleteButton=document.createElement("button");
-        deleteButton.className="btn-delete";
-        deleteButton.textContent="削除";
-        deleteButton.onclick=()=>removeRecord(r.id);
-        tdAction.appendChild(deleteButton);
-
-        tr.appendChild(tdStaff);
-        tr.appendChild(tdSite);
-        tr.appendChild(tdSiteHistory);
-        tr.appendChild(tdIn);
-        tr.appendChild(tdStatus);
-        tr.appendChild(tdInLoc);
-        tr.appendChild(tdOut);
-        tr.appendChild(tdOutSite);
-        tr.appendChild(tdOutLoc);
-        tr.appendChild(tdAction);
-
-        tbody.appendChild(tr);
+        appendTextCell(tr,r.staff||"-");appendTextCell(tr,r.currentSite||r.site||"-");appendTextCell(tr,historyText(r));
+        appendTextCell(tr,r.clockIn||"-");
+        badgeCell(tr,r.status||"-",r.status==="勤務中"?"badge-working":"badge-done");
+        formatLocationCell(tr.insertCell(),r.clockInLoc);
+        appendTextCell(tr,r.clockOut||"-");
+        appendTextCell(tr,r.clockOutSite||(r.status==="退勤済み"?(r.currentSite||r.site||"-"):"-"));
+        formatLocationCell(tr.insertCell(),r.clockOutLoc);
+        const sheetBadge=badgeCell(tr,"確認中","badge-pending");
+        archiveConfirmed(r).then(ok=>{
+            sheetBadge.textContent=ok?"保存済み":r.sheetSyncPending===true?"同期待ち":"未確認";
+            sheetBadge.className=ok?"badge-working":"badge-pending";
+        }).catch(()=>{sheetBadge.textContent="未確認";});
+        tr.insertCell().appendChild(deleteButton(()=>removeRecord(r.id)));tbody.appendChild(tr);
     });
 }
-
-/* =====================================
-   位置情報表示
-===================================== */
-
-function formatLocationCell(locStr){
-    if(
-        !locStr ||
-        locStr==="-" ||
-        String(locStr).includes("失敗") ||
-        String(locStr).includes("非対応")
-    ){
-        return escapeHtml(locStr||"-");
-    }
-
-    const safeLocation=encodeURIComponent(String(locStr));
-
-    return `
-        <a
-            href="https://maps.google.com/?q=${safeLocation}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="map-link"
-        >📍 現在地を確認する</a>
-    `;
+async function deleteArchivedRecord(id){
+    return await runTransaction(db,async tx=>{
+        const ref=doc(db,"records",id),snap=await tx.get(ref);
+        if(!snap.exists())return "missing";
+        const r=snap.data();
+        if(r.status==="勤務中")return "working";
+        if(!await archiveConfirmed(r))return "pending";
+        tx.delete(ref);return "deleted";
+    });
 }
-
-/* =====================================
-   HTMLエスケープ
-===================================== */
-
-function escapeHtml(value){
-    return String(value)
-        .replace(/&/g,"&amp;")
-        .replace(/</g,"&lt;")
-        .replace(/>/g,"&gt;")
-        .replace(/"/g,"&quot;")
-        .replace(/'/g,"&#039;");
-}
-
-/* =====================================
-   打刻1件削除
-===================================== */
-
 async function removeRecord(id){
-    if(!await requireAdmin())return;
-
-    if(!confirm("この打刻データを削除するアルか？"))return;
-
-    try{
-        await deleteDoc(doc(db,"records",id));
-    }catch(error){
-        console.error("打刻データ削除エラー:",error);
-
-        alert(
-            "打刻データの削除に失敗しました。\n\n"+
-            error.message
-        );
-    }
-}
-
-/* =====================================
-   打刻データ全削除
-===================================== */
-
-async function clearAllRecords(){
-    if(!await requireAdmin())return;
-
-    if(records.length===0){
-        return alert("削除するデータがないアル！");
-    }
-
-    if(!confirm(
-        "【最終確認】すべての打刻データを一括削除するアルか？\n\n"+
-        "この操作は元に戻せないよ！"
-    ))return;
-
-    try{
-        const deletePromises=records.map(
-            r=>deleteDoc(doc(db,"records",r.id))
-        );
-
-        await Promise.all(deletePromises);
-
-        alert("すべての打刻データを一括削除したアル！");
-
-    }catch(error){
-        console.error("一括削除エラー:",error);
-
-        alert(
-            "一括削除に失敗しました。\n\n"+
-            error.message
-        );
-    }
-}
-
-/* =====================================
-   CSV出力
-===================================== */
-
-function exportToCSV(){
-    if(records.length===0){
-        return alert("出力するデータがないアル！");
-    }
-
-    if(!isAdminUser()){
-        return alert(
-            "CSV出力は管理者ログイン後に利用できます。"
-        );
-    }
-
-    let csv=
-        "名前,現在/最終現場名,現場移動履歴,出勤日時,状態,出勤位置,退勤日時,退勤時現場名,退勤位置\n";
-
-    records.forEach(r=>{
-        const history=Array.isArray(r.siteHistory)?r.siteHistory:[];
-        const historyText=history.map(item=>`${item.site||"不明"}（${item.time||"時刻不明"}）`).join(" → ");
-        const row=[
-            r.staff||"",
-            r.currentSite||r.site||"",
-            historyText,
-            r.clockIn||"",
-            r.status||"",
-            r.clockInLoc||"-",
-            r.clockOut||"",
-            r.clockOutSite||((r.status==="退勤済み")?(r.currentSite||r.site||""):""),
-            r.clockOutLoc||"-"
-        ];
-
-        csv+=row.map(
-            value=>`"${String(value).replace(/"/g,'""')}"`
-        ).join(",")+"\n";
+    if(!await requireAdmin()||busy)return;
+    if(!confirm("この打刻データをアプリから削除するアルか？\nスプレッドシートの保存済み記録は削除されません。"))return;
+    await withPunchLock(async()=>{
+        const result=await deleteArchivedRecord(id);
+        if(result==="working")alert("勤務中の記録は削除できないアル。先に退勤してね。");
+        if(result==="pending")alert("スプレッドシートへの保存が未確認です。同期後に削除してください。");
+        if(result==="deleted")alert("アプリの記録を削除したアル！スプレッドシートには残ります。");
     });
+}
+async function clearAllRecords(){
+    if(!await requireAdmin()||busy)return;
+    await withPunchLock(async()=>{
+        const fresh=await getDocs(collection(db,"records"));
+        if(fresh.empty)return alert("削除するデータがないアル！");
+        if(!confirm("【最終確認】アプリ内の打刻データ "+fresh.size+" 件を確認し、一括削除するアルか？\n\nスプレッドシートの保存済み記録は削除されません。\n勤務中・保存未確認の記録は残します。\nこの操作は元に戻せないよ！"))return;
+        const count={deleted:0,pending:0,working:0,missing:0,failed:0};
+        for(const item of fresh.docs){
+            try{count[await deleteArchivedRecord(item.id)]++;}
+            catch(e){count.failed++;console.error("削除エラー",item.id,e);}
+        }
+        alert("削除: "+count.deleted+" 件\n保存未確認: "+count.pending+" 件\n勤務中: "+count.working+" 件\n既に削除済み: "+count.missing+" 件\n失敗: "+count.failed+" 件\n\nスプレッドシート側の記録は変更していません。");
+    });
+}
 
-    const blob=new Blob(
-        ["\uFEFF"+csv],
-        {type:"text/csv;charset=utf-8;"}
-    );
-
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-
-    a.href=url;
-    a.download="attendance.csv";
-
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    URL.revokeObjectURL(url);
+/* CSV出力は予備のバックアップとして残す */
+function exportToCSV(){
+    if(!isAdminUser())return alert("CSV出力は管理者ログイン後に利用できます。");
+    if(!records.length)return alert("出力するデータがないアル！");
+    let csv="名前,現在/最終現場名,現場移動履歴,出勤日時,状態,出勤位置,退勤日時,退勤時現場名,退勤位置\r\n";
+    function csvCell(value){
+        let s=String(value??"");
+        if(/^\s*[=+@-]/.test(s)&&s!=="-"&&!/^[-+]?\d+(\.\d+)?,\s*[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;
+        return '"'+s.replace(/"/g,'""')+'"';
+    }
+    records.forEach(r=>{
+        const row=[r.staff||"",r.currentSite||r.site||"",historyText(r),r.clockIn||"",r.status||"",
+            r.clockInLoc||"-",r.clockOut||"",r.clockOutSite||(r.status==="退勤済み"?(r.currentSite||r.site||""):""),r.clockOutLoc||"-"];
+        csv+=row.map(csvCell).join(",")+"\r\n";
+    });
+    const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}));
+    const a=document.createElement("a");a.href=url;a.download="attendance.csv";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 </script>
 </head>
-
 <body>
-
-<!-- 起動ロック画面 -->
 <div id="appLockScreen">
     <div class="lock-box">
         <h2>KU・DESIGN<br>WORK-STAMP</h2>
         <p>アクセスするには起動用ロックナンバーを入力してください</p>
-
-        <input
-            type="password"
-            id="inputUnlockPin"
-            placeholder="****"
-            maxlength="8"
-        >
-
+        <input type="password" id="inputUnlockPin" placeholder="****" maxlength="8">
         <button id="btnUnlockApp">ロック解除</button>
-
         <div id="lockErrorMsg" class="lock-error"></div>
     </div>
 </div>
-
-<!-- 従業員画面 -->
 <div id="employeePage" class="card">
-
-    <h2 id="appTitleDisplay">
-        出退勤表(仮)
-
-        <span id="syncStatus" class="sync-badge">
-            リアルタイム同期中
-        </span>
-    </h2>
-
+    <h2 id="appTitleDisplay"><span id="appTitleText">出退勤表(仮)</span><span id="syncStatus" class="sync-badge">同期確認中…</span></h2>
     <div class="form-group" style="margin-top:14px;">
-        <label>従業員を選択:</label>
+        <label for="staffSelect">従業員を選択:</label>
         <select id="staffSelect" onchange="window.toggleStaffInput()"></select>
-        <input
-            type="text"
-            id="customStaffName"
-            placeholder="臨時従業員の名前を入力してください"
-            style="display:none;margin-top:8px;"
-            maxlength="40"
-            autocomplete="off"
-        >
-        <p id="customStaffHelp" style="display:none;margin:6px 2px 0;color:var(--text-sub);font-size:12px;line-height:1.5;">
-            臨時従業員は、出勤時に本人用ロックナンバーを設定します。退勤・現場移動時にも同じ番号が必要です。
-        </p>
+        <input type="text" id="customStaffName" placeholder="臨時従業員の名前を入力してください" style="display:none;margin-top:8px;" maxlength="40" autocomplete="off">
+        <p id="customStaffHelp" style="display:none;margin:6px 2px 0;color:var(--text-sub);font-size:12px;line-height:1.5;">臨時従業員は、出勤時に本人用ロックナンバーを設定します。退勤・現場移動時にも同じ番号が必要です。</p>
     </div>
-
     <div class="form-group">
-        <label>現場名を選択（現場移動のときは移動先）：</label>
-
-        <select
-            id="siteSelect"
-            onchange="window.toggleSiteInput()"
-        ></select>
-
-        <input
-            type="text"
-            id="customSiteName"
-            placeholder="現場名を入力してください"
-            style="display:none;margin-top:8px;"
-        >
+        <label for="siteSelect">現場名を選択（現場移動のときは移動先）：</label>
+        <select id="siteSelect" onchange="window.toggleSiteInput()"></select>
+        <input type="text" id="customSiteName" placeholder="現場名を入力してください" style="display:none;margin-top:8px;">
     </div>
-
     <div class="btn-group">
         <button class="btn-start" id="btnClockIn">出勤</button>
         <button class="btn-end" id="btnClockOut">退勤</button>
     </div>
-
     <button class="btn-move" id="btnSiteMove">🚚 現場移動（現在地報告）</button>
     <p class="move-help">出勤中に別の現場へ移動するときに使います（何度でも打刻できます）</p>
-
-    <p id="msg"></p>
-
-    <hr style="
-        margin-top:24px;
-        border:0;
-        border-top:1px solid #e2e8f0;
-    ">
-
-    <button class="btn-lock" id="btnOpenAdmin">
-        🔒 管理者画面へ
-    </button>
+    <p class="move-help">打刻・現場移動時の位置情報を、勤怠管理のため記録します。</p>
+    <p id="msg" aria-live="polite"></p>
+    <hr style="margin-top:24px">
+    <button class="btn-lock" id="btnOpenAdmin">🔒 管理者画面へ</button>
 </div>
-
-<!-- 管理者画面 -->
-<div
-    id="adminPage"
-    class="card"
-    style="
-        display:none;
-        border:2px solid var(--primary);
-    "
->
-    <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        margin-bottom:10px;
-    ">
-        <h2 style="
-            margin:0;
-            border:none;
-            color:var(--primary);
-        ">
-            管理者画面
-        </h2>
-
-        <button class="btn-logout" id="btnCloseAdmin">
-            🔒 ログアウト
-        </button>
+<div id="adminPage" class="card" style="display:none;border:2px solid var(--primary);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;border:none;color:var(--primary);">管理者画面</h2>
+        <button class="btn-logout" id="btnCloseAdmin">🔒 ログアウト</button>
     </div>
-
-    <div class="admin-status">
-        Firebase管理者アカウントでログイン中
-    </div>
-
+    <div class="admin-status">Firebase管理者アカウントでログイン中</div>
     <h3>基本設定</h3>
-
     <div class="form-group-flex">
-        <input
-            type="text"
-            id="inputAppTitle"
-            value="出退勤表(仮)"
-            placeholder="アプリタイトル"
-        >
-
-        <button class="btn-add" id="btnUpdateTitle">
-            保存
-        </button>
+        <input type="text" id="inputAppTitle" value="出退勤表(仮)" placeholder="アプリタイトル">
+        <button class="btn-add" id="btnUpdateTitle">保存</button>
     </div>
-
     <div class="form-group-flex">
-        <input
-            type="email"
-            id="inputNotificationEmail"
-            placeholder="通知先メールアドレス"
-        >
-
-        <button class="btn-add" id="btnUpdateEmail">
-            設定
-        </button>
+        <input type="email" id="inputNotificationEmail" placeholder="通知先メールアドレス">
+        <button class="btn-add" id="btnUpdateEmail">設定</button>
     </div>
-
     <div class="form-group" style="margin-bottom:10px;">
         <label>起動時ロックナンバーの変更:</label>
-
         <div class="form-group-flex">
-            <input
-                type="password"
-                id="inputCurrentAppPin"
-                placeholder="現在の起動PIN"
-                maxlength="8"
-            >
-
-            <input
-                type="password"
-                id="inputNewAppPin"
-                placeholder="新しい起動PIN"
-                maxlength="8"
-            >
-
-            <button class="btn-add" id="btnUpdateAppUnlockPin">
-                変更
-            </button>
+            <input type="password" id="inputCurrentAppPin" placeholder="現在の起動PIN" maxlength="8">
+            <input type="password" id="inputNewAppPin" placeholder="新しい起動PIN" maxlength="8">
+            <button class="btn-add" id="btnUpdateAppUnlockPin">変更</button>
         </div>
     </div>
-
     <div style="margin-top:10px;">
-        <button
-            class="btn-clear-all"
-            id="btnResetSettings"
-            style="
-                background-color:#b45309;
-                font-size:14px;
-            "
-        >
-            🔄 設定を初期状態に戻す
-        </button>
+        <button class="btn-clear-all" id="btnResetSettings" style="background-color:#b45309;font-size:14px;">🔄 設定を初期状態に戻す</button>
     </div>
-
-    <hr style="
-        margin:20px 0;
-        border:0;
-        border-top:1px solid #e2e8f0;
-    ">
-
+    <hr>
     <h3>打刻データ一覧・一括操作</h3>
-
     <div style="margin-bottom:12px;">
-        <button class="btn-csv" id="btnExportCSV">
-            CSV出力
-        </button>
-
-        <button class="btn-clear-all" id="btnClearAllRecords">
-            ⚠️ 打刻データを全削除
-        </button>
+        <button class="btn-sheet" id="btnOpenSheet">Googleスプレッドシートを開く</button>
+        <p class="sheet-note">打刻データはApps Scriptで定期的に自動保存されます。保存状況は一覧で確認できます。保存済みの記録はアプリから削除してもシートに残ります。</p>
+        <button class="btn-csv" id="btnExportCSV">CSV出力（予備）</button>
+        <button class="btn-clear-all" id="btnClearAllRecords">⚠️ 打刻データを全削除</button>
     </div>
-
     <div class="table-container">
         <table>
-            <thead>
-                <tr>
-                    <th>名前</th>
-                    <th>現在/最終現場名</th>
-                    <th>現場移動履歴</th>
-                    <th>出勤日時</th>
-                    <th>状態</th>
-                    <th>出勤位置</th>
-                    <th>退勤日時</th>
-                    <th>退勤時現場名</th>
-                    <th>退勤位置</th>
-                    <th>操作</th>
-                </tr>
-            </thead>
-
+            <thead><tr><th>名前</th><th>現在/最終現場名</th><th>現場移動履歴</th><th>出勤日時</th><th>状態</th><th>出勤位置</th><th>退勤日時</th><th>退勤時現場名</th><th>退勤位置</th><th>シート保存</th><th>操作</th></tr></thead>
             <tbody id="attendanceTable"></tbody>
         </table>
     </div>
-
-    <hr style="
-        margin:20px 0;
-        border:0;
-        border-top:1px solid #e2e8f0;
-    ">
-
+    <hr>
     <h3>従業員名簿の編集（ロックナンバー設定）</h3>
-
     <div class="form-group" style="margin-bottom:8px;">
-        <input
-            type="text"
-            id="newStaffName"
-            placeholder="新しい従業員名"
-            style="margin-bottom:8px;"
-        >
-
-        <input
-            type="password"
-            id="newStaffPin"
-            placeholder="従業員用ロックナンバー（例: 1234）"
-            maxlength="8"
-        >
+        <input type="text" id="newStaffName" placeholder="新しい従業員名" style="margin-bottom:8px;">
+        <input type="password" id="newStaffPin" placeholder="従業員用ロックナンバー（例: 1234）" maxlength="8">
     </div>
-
-    <button
-        class="btn-add"
-        id="btnAddStaff"
-        style="
-            width:100%;
-            margin-bottom:12px;
-            padding:12px;
-        "
-    >
-        従業員を追加
-    </button>
-
+    <button class="btn-add" id="btnAddStaff" style="width:100%;margin-bottom:12px;padding:12px;">従業員を追加</button>
     <ul id="staffListDisplay" class="staff-list"></ul>
-
     <h3>現場一覧の編集</h3>
-
     <div class="form-group-flex">
-        <input
-            type="text"
-            id="newSiteName"
-            placeholder="新しい現場名"
-        >
-
-        <button class="btn-add" id="btnAddSite">
-            追加
-        </button>
+        <input type="text" id="newSiteName" placeholder="新しい現場名">
+        <button class="btn-add" id="btnAddSite">追加</button>
     </div>
-
     <ul id="siteListDisplay" class="staff-list"></ul>
 </div>
-
 </body>
 </html>
